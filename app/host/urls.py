@@ -2,6 +2,7 @@ from django.contrib.auth import views as auth
 from django.urls import path
 
 from . import blog_views as blog
+from . import bot_dashboard as bot
 from . import discord_bridge as discord
 from . import preference_views as prefs
 from . import views as v
@@ -46,6 +47,8 @@ urlpatterns = [
     path("s/<slug:share_id>/", v.shared_preview, name="shared_preview"),
     path("s/<slug:share_id>/file/", v.shared_file, name="shared_file"),
     path("admin/", v.owner, name="owner"),
+    path("admin/bot/", bot.dashboard, name="bot_dashboard"),
+    path("api/discord/v1/config/", bot.config_api),
     path("admin/blog/", blog.dashboard, name="blog_dashboard"),
     path("admin/blog/new/", blog.edit, name="blog_new"),
     path("admin/blog/<int:pk>/edit/", blog.edit, name="blog_edit"),

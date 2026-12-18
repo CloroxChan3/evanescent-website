@@ -1,0 +1,10 @@
+.bot-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.bot-heading h1{margin:0}
+.bot-heading p{margin:.4rem 0}
+.bot-status{display:grid;grid-template-columns:auto 1fr;gap:.25rem .5rem;align-items:center}
+.bot-status small{grid-column:2}
+.status-dot{width:.6rem;height:.6rem;border-radius:50%;background:#777;display:inline-block}
+.status-dot.online{background:#22c55e}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;padding:0 1rem 1rem}
+.module-toggle{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem;border:1px solid currentColor;border-radius:.5rem}
+.module-toggle input{width:1.2rem;height:1.2rem;accent-color:#2563eb;flex-shrink:0}

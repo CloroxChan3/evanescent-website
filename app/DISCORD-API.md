@@ -16,3 +16,9 @@ Suspension cuts off sign-in and upload keys. Deletion also turns off member-owne
 ## Verify before release
 
 Use synthetic accounts and development email. Run `python manage.py test host` and `python manage.py makemigrations --check --dry-run` in `app/`. Test one private Discord server, a channel with permission and one without, a real no-reply email, and the purge command against a copied test database. Back up the database and vault, then stage the migration, bot service and purge job before asking for a production GO.
+
+## Bot settings
+
+Sign in to Media as the owner with MFA and open **Bot** from the administration navigation (`/admin/bot/`). Add a third independent secret, `EVANESCENT_DISCORD_CONFIG_KEY`, to both services. The bot uses it only for configuration reads. Modules are off by default and expire if the bot cannot refresh its configuration. The dashboard's sync indicator is not a full health check.
+
+The bot control panel remains on the authenticated Media host; the public homepage already links to Media. Keep config and other Discord API routes restricted to the bot host at the production proxy. Test permissions, required privileged intents, and each module in a private guild before rollout. Refer to the separate bot repository's README for the module permissions and setup.

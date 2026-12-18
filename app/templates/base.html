@@ -24,6 +24,7 @@
           {% if user.is_staff %}
             <a href="{% url 'owner' %}" {% if request.resolver_match.url_name == 'owner' %}aria-current="page"{% endif %}>Admin</a>
             <a href="{% url 'blog_dashboard' %}">Blog</a>
+            <a href="{% url 'bot_dashboard' %}">Bot</a>
           {% endif %}
           <a href="{% url 'account_settings' %}" {% if request.resolver_match.url_name == 'account_settings' %}aria-current="page"{% endif %}>Settings</a>
           <form method="post" action="{% url 'logout' %}">

@@ -150,3 +150,10 @@ class DiscordOwnerApproval(models.Model):
 class VaultRemoval(models.Model):
     private_id = models.CharField(max_length=48, unique=True)
     size = models.PositiveBigIntegerField()
+
+
+class DiscordBotConfiguration(models.Model):
+    guild_id = models.CharField(max_length=20, primary_key=True)
+    data = models.JSONField(default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
+    last_poll = models.DateTimeField(null=True, blank=True)
