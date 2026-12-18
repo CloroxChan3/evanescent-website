@@ -3,7 +3,7 @@
 from django.db.models import Sum
 from django.utils import timezone
 
-from .models import Invite, Media, Member, StoragePolicy
+from .models import Invite, Media, Member, StoragePolicy, VaultRemoval
 from .security import MEMBER_CAP, OWNER_CAP
 
 
@@ -18,17 +18,22 @@ def legacy_total():
     return StoragePolicy.objects.values_list("legacy_bytes", flat=True).first() or 0
 
 
+def pending_purge_bytes():
+    return VaultRemoval.objects.aggregate(n=Sum("size"))["n"] or 0
+
+
 def pool_total(staff=False):
-    return (
+    live = (
         Media.objects.filter(deleted_at=None, owner__user__is_staff=staff).aggregate(n=Sum("size"))[
             "n"
         ]
         or 0
     )
+    return live if staff else live + pending_purge_bytes()
 
 
 def shared_total():
-    return totals() + legacy_total()
+    return totals() + legacy_total() + pending_purge_bytes()
 
 
 def member_count():

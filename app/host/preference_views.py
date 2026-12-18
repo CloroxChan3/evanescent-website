@@ -20,6 +20,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from .access import protect
+from .discord_bridge import configured as discord_configured
 from .models import Audit, EmbedPreference, Member, PendingEmailChange
 from .security import claim_cooldown, digest, limit, new_secret
 
@@ -86,6 +87,7 @@ def settings_page(
             "embed_form": embed_form or EmbedForm(instance=preferences(request.member)),
             "email_form": email_form or EmailChangeForm(),
             "pending_email": pending,
+            "discord_enabled": discord_configured(),
             "error": error,
             "notice": notice,
         },

@@ -1,12 +1,8 @@
 """Owner-only invitations, quota changes, audit trail, and media administration."""
 
 import re
-from datetime import timedelta
 
 from django.conf import settings
-from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,6 +12,7 @@ from django.views.decorators.http import require_GET, require_POST
 from .access import protect
 from .media_views import image_file
 from .models import Audit, Invite, Media, Member, UploadKey
+from .owner_accounts import OwnerActionError, change_access, make_invite
 from .quota import legacy_total, member_count, pending_invites, pool_total, shared_total, totals
 from .security import (
     MAX_MEMBERS,
@@ -23,11 +20,7 @@ from .security import (
     MEMBER_POOL_CAP,
     OWNER_CAP,
     TOTAL_CAP,
-    digest,
-    new_secret,
 )
-
-User = get_user_model()
 
 
 def audit(request, event, subject, reason=""):
@@ -69,28 +62,9 @@ def owner(request):
 def create_invite(request):
     email = request.POST.get("email", "").strip().lower()
     try:
-        if len(email) > 150:
-            raise ValidationError("Too long")
-        validate_email(email)
-    except ValidationError:
-        return HttpResponse("Enter a valid email.", status=400)
-    token = new_secret()
-    with transaction.atomic():
-        if User.objects.filter(username=email).exists():
-            return HttpResponse("This email already has an account.", status=409)
-        if member_count() + pending_invites().exclude(email=email).count() >= MAX_MEMBERS:
-            return HttpResponse(
-                "All 15 member slots are occupied or reserved by pending invites.", status=409
-            )
-        Invite.objects.filter(email=email, revoked_at=None, claimed_by=None).update(
-            revoked_at=timezone.now()
-        )
-        invite = Invite.objects.create(
-            digest=digest("invite", token),
-            email=email,
-            expires_at=timezone.now() + timedelta(hours=48),
-        )
-        audit(request, "invite created", invite.pk)
+        token = make_invite(request.user, email)
+    except OwnerActionError as exc:
+        return HttpResponse(str(exc), status=exc.status)
     return render(
         request,
         "invite.html",
@@ -117,14 +91,11 @@ def manage_member(request, pk):
     action = request.POST.get("action")
     with transaction.atomic():
         if action in {"suspend", "restore"}:
-            member.user.is_active = action == "restore"
-            member.user.save(update_fields=["is_active"])
-            if action == "suspend":
-                member.session_version += 1
-                member.save(update_fields=["session_version"])
-                UploadKey.objects.filter(member=member, revoked_at=None).update(
-                    revoked_at=timezone.now()
-                )
+            try:
+                change_access(request.user, member.pk, action)
+            except OwnerActionError as exc:
+                return HttpResponse(str(exc), status=exc.status)
+            return redirect("owner")
         elif action == "revoke_keys":
             UploadKey.objects.filter(member=member, revoked_at=None).update(
                 revoked_at=timezone.now()

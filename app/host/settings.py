@@ -102,3 +102,8 @@ STATIC_ROOT = STATE / "static"
 USE_TZ = True
 
 PASSWORD_RESET_TIMEOUT = 1800
+
+# Leave these unset to keep the Discord integration off.
+DISCORD_GUILD_ID = os.getenv("EVANESCENT_DISCORD_GUILD_ID", "")
+DISCORD_MEMBER_KEY = os.getenv("EVANESCENT_DISCORD_MEMBER_KEY", "")
+DISCORD_PUBLISHER_KEY = os.getenv("EVANESCENT_DISCORD_PUBLISHER_KEY", "")

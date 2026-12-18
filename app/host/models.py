@@ -11,6 +11,7 @@ class Member(models.Model):
     encrypted_totp = models.BinaryField(null=True)
     last_totp_window = models.BigIntegerField(default=-1)
     session_version = models.PositiveIntegerField(default=0)
+    delete_after = models.DateTimeField(null=True, blank=True, db_index=True)
 
 
 class Invite(models.Model):
@@ -92,3 +93,60 @@ class BlogPost(models.Model):
 
     class Meta:
         ordering = ("-published_at", "-created_at")
+
+
+class DiscordAccount(models.Model):
+    member = models.OneToOneField(Member, on_delete=models.CASCADE)
+    discord_id = models.CharField(max_length=20, unique=True)
+    session_version = models.PositiveIntegerField(default=0)
+
+
+class DiscordLinkCode(models.Model):
+    member = models.OneToOneField(Member, on_delete=models.CASCADE)
+    digest = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    session_version = models.PositiveIntegerField()
+
+
+class DiscordDestination(models.Model):
+    guild_id = models.CharField(max_length=20, primary_key=True)
+    channel_id = models.CharField(max_length=20)
+
+
+class DiscordAnnouncement(models.Model):
+    class Status(models.TextChoices):
+        QUEUED = "queued"
+        SENDING = "sending"
+        DISPATCHING = "dispatching"
+        SENT = "sent"
+        FAILED = "failed"
+        CANCELED = "canceled"
+        UNCERTAIN = "uncertain"
+
+    post = models.OneToOneField(BlogPost, on_delete=models.CASCADE)
+    guild_id = models.CharField(max_length=20)
+    channel_id = models.CharField(max_length=20)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.QUEUED)
+    receipt_digest = models.CharField(max_length=64, blank=True)
+    discord_message_id = models.CharField(max_length=20, blank=True)
+    started_at = models.DateTimeField(null=True)
+
+
+class DiscordOwnerApproval(models.Model):
+    owner = models.OneToOneField(Member, on_delete=models.CASCADE)
+    discord_id = models.CharField(max_length=20)
+    guild_id = models.CharField(max_length=20)
+    operation = models.CharField(max_length=10)
+    target = models.CharField(max_length=150)
+    target_version = models.PositiveIntegerField(null=True)
+    email = models.EmailField(max_length=150)
+    session_version = models.PositiveIntegerField()
+    nonce = models.CharField(max_length=43)
+    code_digest = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+
+class VaultRemoval(models.Model):
+    private_id = models.CharField(max_length=48, unique=True)
+    size = models.PositiveBigIntegerField()

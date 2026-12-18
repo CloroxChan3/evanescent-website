@@ -78,7 +78,7 @@
     {% for m in members %}
       <article {% ui_attrs "card" "entry" %}>
         <h3 {% ui_attrs "card-title" "" %}>{{ m.handle|default:m.user.email }}</h3>
-        <p>{{ m.user.email }} · {{ m.used|decimal_size }} of {{ m.cap_bytes|decimal_size }} used · {% if not m.user.is_active %}Suspended{% elif not m.verified_on %}Email pending{% else %}Active{% endif %}</p>
+        <p>{{ m.user.email }} · {{ m.used|decimal_size }} of {{ m.cap_bytes|decimal_size }} used · {% if m.delete_after %}Deletion scheduled for {{ m.delete_after|date:"M j, Y" }}{% elif not m.user.is_active %}Suspended{% elif not m.verified_on %}Email pending{% else %}Active{% endif %}</p>
         <a href="{% url 'inventory' m.pk %}">View media inventory</a>
         <form method="post" action="{% url 'manage_member' m.pk %}" class="actions">
           {% csrf_token %}

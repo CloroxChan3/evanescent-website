@@ -7,6 +7,7 @@
       <h1 {% ui_attrs "card-title" "" %}>Settings</h1>
       <p {% ui_attrs "card-description" "" %}>Personalize shared previews and manage your account.</p>
     </div>
+    {% if discord_enabled %}<p><a href="{% url 'discord_settings' %}">Discord settings</a></p>{% endif %}
     {% if request.GET.saved == "embed" %}
       <p role="status">Embed preferences saved.</p>
     {% endif %}

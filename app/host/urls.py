@@ -1,9 +1,10 @@
 from django.contrib.auth import views as auth
 from django.urls import path
 
+from . import blog_views as blog
+from . import discord_bridge as discord
 from . import preference_views as prefs
 from . import views as v
-from . import blog_views as blog
 
 urlpatterns = [
     path("", v.gallery),
@@ -24,6 +25,9 @@ urlpatterns = [
     path(
         "reset/complete/", auth.PasswordResetCompleteView.as_view(), name="password_reset_complete"
     ),
+    path("settings/discord/", discord.web_settings, name="discord_settings"),
+    path("api/discord/v1/member/<slug:action>/", discord.member_api),
+    path("api/discord/v1/publisher/<slug:action>/", discord.publisher_api),
     path("settings/", prefs.account_settings, name="account_settings"),
     path(
         "settings/email/verify/<str:token>/",

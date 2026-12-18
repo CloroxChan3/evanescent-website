@@ -12,6 +12,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from .access import protect
 from .blog_forms import BlogPostForm
+from .discord_bridge import cancel_announcement, queue_announcement
 from .models import BlogPost
 from .owner_views import audit
 
@@ -114,6 +115,7 @@ def edit(request, pk=None):
             with transaction.atomic():
                 post.published_at = None
                 post.save(update_fields=["published_at", "updated_at"])
+                cancel_announcement(post)
                 audit(request, "blog unpublish", post.pk)
             return redirect("blog_dashboard")
         if form.is_valid():
@@ -121,9 +123,12 @@ def edit(request, pk=None):
                 saved = form.save(commit=False)
                 if post is None:
                     saved.slug = available_slug(saved.title)
-                if action == "publish" and saved.published_at is None:
+                first_publish = action == "publish" and saved.published_at is None
+                if first_publish:
                     saved.published_at = timezone.now()
                 saved.save()
+                if first_publish:
+                    queue_announcement(saved)
                 audit(request, f"blog {action}", saved.pk)
             return redirect("blog_dashboard")
     return render(request, "blog/edit.html", {"form": form, "post": post})
