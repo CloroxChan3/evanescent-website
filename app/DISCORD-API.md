@@ -9,6 +9,8 @@ Before production, restrict these routes at the proxy to the bot's host or priva
 
 ## Owner actions
 
+Set `EVANESCENT_DISCORD_OWNER_ID` to the same verified Discord user ID in both services. Missing configuration disables Discord owner commands without disabling member linking or personal storage. A matching ID does not replace the verified Media account link or the email confirmation for owner account actions.
+
 The site sends an eight-digit code to the owner's verified Media email using its configured no-reply sender. A code expires after five minutes, stops working after five wrong guesses, and applies to one operation and target. The bot returns new invite links in a private reply; it does not contact the invitee.
 
 Suspension cuts off sign-in and upload keys. Deletion also turns off member-owned public share links. The account and private files stay recoverable for 30 days. A restore brings back account access, not old keys or public links. After 30 days, run `python manage.py purge_deleted_members --apply` from a daily job on the Media host. It checks the date, account state, and owner status again before removing data. Without `--apply`, it lists a count and does not delete. Backups follow their own retention schedule.

@@ -215,6 +215,10 @@ def member_api(request, action):
     identity = data["user_id"]
     if action == "link":
         return redeem_link(identity, data.get("code"))
+    if action in {"host", "owner-request", "owner-confirm", "channel"} and (
+        not settings.DISCORD_OWNER_ID or identity != settings.DISCORD_OWNER_ID
+    ):
+        return error("Owner access required.", 403)
     member = linked_member(identity)
     if member is None:
         return error("Link your Media account first.", 404)

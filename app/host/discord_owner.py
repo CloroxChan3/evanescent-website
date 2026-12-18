@@ -20,6 +20,8 @@ MAX_ATTEMPTS = 5
 
 
 def still_linked_owner(owner, discord_user):
+    if not settings.DISCORD_OWNER_ID or discord_user != settings.DISCORD_OWNER_ID:
+        return False
     return Member.objects.filter(
         pk=owner.pk,
         user__is_active=True,

@@ -16,6 +16,7 @@ from .test_discord_bridge import GUILD, MEMBER_KEY, OWNER, PUBLISHER_KEY, USER
 
 @override_settings(
     DISCORD_GUILD_ID=GUILD,
+    DISCORD_OWNER_ID=OWNER,
     DISCORD_MEMBER_KEY=MEMBER_KEY,
     DISCORD_PUBLISHER_KEY=PUBLISHER_KEY,
     DEFAULT_FROM_EMAIL="no-reply@evanescent.cool",
@@ -60,6 +61,26 @@ class DiscordOwnerTests(TestCase):
         self.assertEqual(self.rpc("owner-confirm", code=code).status_code, 400)
         self.assertEqual(Invite.objects.count(), 1)
         self.assertEqual(len(mail.outbox), 1)
+
+    def test_different_linked_staff_id_cannot_use_owner_actions(self):
+        other_id = "123456789012345679"
+        user = get_user_model().objects.create_user("other-staff", is_staff=True)
+        member = Member.objects.create(user=user, verified_on=timezone.now())
+        DiscordAccount.objects.create(member=member, discord_id=other_id)
+        for action in ("host", "owner-request", "owner-confirm", "channel"):
+            self.assertEqual(self.rpc(action, other_id).status_code, 403)
+        self.assertEqual(self.rpc("storage", other_id).status_code, 200)
+        self.assertFalse(DiscordOwnerApproval.objects.exists())
+
+    def test_unset_id_fails_closed_and_changing_it_invalidates_old_owner_code(self):
+        code = self.request_code("invite", email="new@example.test")
+        with override_settings(DISCORD_OWNER_ID=""):
+            self.assertEqual(self.rpc("host").status_code, 403)
+            self.assertEqual(self.rpc("owner-confirm", code=code).status_code, 403)
+            self.assertEqual(self.rpc("storage").status_code, 200)
+        with override_settings(DISCORD_OWNER_ID="123456789012345679"):
+            self.assertEqual(self.rpc("owner-confirm", code=code).status_code, 403)
+        self.assertFalse(Invite.objects.exists())
 
     def test_wrong_codes_expire_after_five_attempts(self):
         code = self.request_code("suspend", member_id=self.target.pk)
