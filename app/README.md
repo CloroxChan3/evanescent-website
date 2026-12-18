@@ -12,7 +12,7 @@ SHAREX_STATE="$(mktemp -d)" .venv/bin/python manage.py test host
 .venv/bin/ruff format --check host manage.py
 ```
 
-Local mode uses test-only secrets, local storage, and in-memory email; it must never be deployed. Production requires external environment secrets and a dedicated private state directory. Never copy the production database, vault, credentials, or TOTP enrollment material into a source checkout.
+Local mode uses test-only secrets, local storage, and in-memory email; it must never be deployed. Production requires external environment secrets and a dedicated private state directory. 
 
 ## Modules
 
@@ -56,8 +56,6 @@ attributes on semantic HTML and Django form widgets. Native forms, checkboxes
 and progress elements work without JavaScript or a loosened CSP. Site-specific
 layout and animated decor stay in `static/site.css`.
 
-The visual system uses the same ink theme as the homepage, with generated
-CardHeader, CardTitle, CardDescription, Badge, Button, Input, Label and
-Alert registry attributes. Native HTML progress and details are intentional;
+The visual system uses the same ink theme as the homepage, Native HTML progress and details are intentional;
 they keep the media host usable with scripts disabled and strict CSP intact.
 See the site notes in the homepage project for the design audit.
