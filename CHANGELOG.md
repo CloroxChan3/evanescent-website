@@ -2,6 +2,10 @@
 
 Evanescent started as a page for my clips and socials. It now includes a city-pop player, a screenshot host, and a blog. Entries from before Git come from previews, archives, and release notes.
 
+## December 18, 2026: Discord moderation candidate
+
+- Added a private case list and appeal inbox. Final approval queues an unban for the matching case only. Sent moderation alerts are opt-in and never ban someone in another server.
+
 ## December 18, 2026: Bot dashboard
 
 - Fixed the dashboard so its form fills the screen on mobile. Module switches have room to wrap and are easier to tap. No settings or permissions changed.

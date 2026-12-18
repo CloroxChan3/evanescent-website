@@ -28,7 +28,8 @@
       <form method="post" class="settings-form">
         {% csrf_token %}
         <label for="appeal-decision">Decision</label>
-        <select {% ui_attrs "input" "" %} name="decision" id="appeal-decision"><option value="accepted">Accept</option><option value="denied">Deny</option></select>
+        <p>Final approval asks the bot to remove this exact ban. If Discord now shows a different ban, it stays in place.</p>
+        <select {% ui_attrs "input" "" %} name="decision" id="appeal-decision"><option value="accepted">Approve and unban</option><option value="denied">Deny</option></select>
         <label for="appeal-reason">Reason (visible to the applicant if finalized)</label>
         <textarea {% ui_attrs "input" "" %} name="reason" id="appeal-reason" minlength="10" maxlength="800" rows="4" required></textarea>
         {% if can_attest %}

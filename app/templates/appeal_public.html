@@ -38,7 +38,11 @@
   <ul>
     {% for row in prior %}
       <li>{% if row.case_id %}Case #{{ row.case.case_number }} · {% endif %}{{ row.submitted_at|date:"M j, Y" }}: {{ row.get_status_display }}
-        {% if row.status == "accepted" %}<p>Your appeal was accepted. This does not confirm that the Discord ban has been removed.</p>{% endif %}
+        {% if row.status == "accepted" %}
+          {% if row.unban_status == "sent" %}<p>The ban for this case was removed.</p>
+          {% elif row.unban_status == "queued" or row.unban_status == "claimed" %}<p>Ban removal is pending.</p>
+          {% else %}<p>The appeal was accepted, but ban removal has not been confirmed.</p>{% endif %}
+        {% endif %}
         {% if row.public_reason %}<p>{{ row.public_reason|linebreaksbr }}</p>{% endif %}
       </li>
     {% empty %}<li>No appeals submitted.</li>{% endfor %}

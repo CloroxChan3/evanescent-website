@@ -37,6 +37,35 @@ def enqueue_unban(*, case, actor, source):
     case = ModerationCase.objects.select_for_update().get(pk=case.pk)
     if not applicable(case):
         raise ValueError("Only the latest applied ban for this server can be reversed.")
+    return _write_unban(case, actor, source)
+
+
+@transaction.atomic
+def enqueue_approved_appeal(*, review):
+    # Only an actual finalized acceptance with a matching verified case can authorize this.
+    from host.models import DiscordAppeal, DiscordAppealReview
+
+    review = DiscordAppealReview.objects.select_related(
+        "appeal__case", "reviewer__user",
+    ).get(pk=review.pk)
+    appeal = review.appeal
+    verified = appeal.case
+    if (not review.finalized or review.decision != DiscordAppeal.Status.ACCEPTED
+            or appeal.status != DiscordAppeal.Status.ACCEPTED
+            or verified is None or review.reviewer is None or not review.reviewer.user.is_active
+            or review.reviewer_discord_id == appeal.subject_id
+            or verified.guild_id != appeal.guild_id or verified.subject_id != appeal.subject_id):
+        raise ValueError("An accepted, verified ban case is required for automatic unban.")
+    case = ModerationCase.objects.select_for_update().filter(
+        guild_id=verified.guild_id, number=verified.case_number, subject_id=verified.subject_id,
+        actor_id=verified.issuer_id,
+    ).first()
+    if case is None or not applicable(case):
+        raise ValueError("The original ban is not ready to reverse. Check the case in Moderation & Cases.")
+    return _write_unban(case, review.reviewer.user, UnbanJob.Source.APPEAL)
+
+
+def _write_unban(case, actor, source):
     job, created = UnbanJob.objects.get_or_create(
         case=case, defaults={"requested_by": actor, "source": source}
     )

@@ -23,3 +23,13 @@ Use HTTPS POST JSON at `/api/discord/v1/appeals/` with the dedicated bearer key.
 - `case/`: add `case_number`, `subject_id`, `issuer_id` and timezone-aware ISO `applied_at` after a ban is confirmed applied. Returns `{case_id, created}`; exact replay is safe.
 - `claim/`: just `guild_id`. Returns `{notification: null}` or `{notification: {id, receipt, url, case_number}}`. The case number may be null. DM only the separately configured owner; use a generic message and the URL.
 - `ack/`: add `id`, `receipt` and `outcome` (`sent`, `failed`, or `uncertain`). Returns `{recorded: true}`. Uncertain sends are not automatically retried.
+
+## Releasing moderation and exact-case unbans
+
+The owner opens **Bot → Moderation & Cases** on Media. Keep bot API routes under the existing loopback-only Discord proxy. Publish the dedicated `moderation/cases.css` asset through the Media static allowlist. Back up the Media database and the bot's SQLite case log before upgrading.
+
+Set different random 43-character values for `EVANESCENT_DISCORD_APPEAL_KEY` and `EVANESCENT_DISCORD_MODERATION_KEY` in the bot and site. In the Discord Developer Portal, register the exact `https://img.evanescent.cool/appeal/callback/` redirect and enter the OAuth client secret on the server, not in chat or source control. Set `EVANESCENT_DISCORD_OWNER_ID` in the bot to the verified recipient of appeal DMs.
+
+First review and denial never queue an unban. Final approval atomically queues one job for that same, mirrored ban. The bot must find the current Discord ban with the matching original reason and case number before removing it. A newer ban, denied permission or uncertain network result is not retried or reported as a successful unban. Cases without a matching bot record cannot be approved into an automatic unban; review those older bans manually in Discord.
+
+Before production, verify real OAuth and owner DMs in a private test guild. Use a synthetic account to confirm a final approval removes its exact ban, but does not remove a later ban. Check that the bot has only the permissions it needs. Test cross-server alerts with two explicitly opted-in private guilds before allowing any live sharing.

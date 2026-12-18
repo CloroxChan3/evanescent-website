@@ -29,6 +29,7 @@ def available():
         settings.DISCORD_MEMBER_KEY,
         settings.DISCORD_PUBLISHER_KEY,
         settings.DISCORD_CONFIG_KEY,
+        settings.DISCORD_APPEAL_KEY,
     )
     return bool(discord_id(settings.DISCORD_GUILD_ID) and SECRET.fullmatch(key)
                 and key not in other_keys)

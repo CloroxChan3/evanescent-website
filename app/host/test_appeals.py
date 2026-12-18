@@ -6,6 +6,8 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
+from moderation.models import ModerationCase, UnbanJob
+
 from .models import (
     DiscordAccount,
     DiscordAppeal,
@@ -27,6 +29,7 @@ INTAKE = "/appeal/"
 @override_settings(
     DISCORD_GUILD_ID=GUILD,
     DISCORD_APPEAL_KEY=KEY,
+    DISCORD_MODERATION_KEY="m" * 43,
     APPEAL_OAUTH_CLIENT_ID=GUILD,
     APPEAL_OAUTH_CLIENT_SECRET="fake-oauth-secret",
 )
@@ -41,6 +44,12 @@ class AppealTests(TestCase):
         )
 
     def case(self, subject=SUBJECT, issuer=OWNER, number=1):
+        now = timezone.now()
+        ModerationCase.objects.create(
+            guild_id=GUILD, number=number, subject_id=subject, actor_id=issuer,
+            action="ban", status="applied", created_at=now, revision=1,
+            reason="Private moderation reason",
+        )
         return DiscordBanCase.objects.create(
             guild_id=GUILD,
             case_number=number,
@@ -187,9 +196,14 @@ class AppealTests(TestCase):
         self.assertEqual(self.review(owner, path).status_code, 409)
         self.assertRedirects(owner.post(path, {"action": "verify", "confirmed_ban": "yes"}), path)
         self.assertEqual(self.review(owner, path).status_code, 400)
-        self.assertRedirects(self.review(owner, path, note="There is no second moderator."), path)
+        failed = self.review(owner, path, note="There is no second moderator.")
+        self.assertEqual(failed.status_code, 409)
         row.refresh_from_db()
-        self.assertEqual(row.status, DiscordAppeal.Status.ACCEPTED)
+        self.assertEqual(row.status, DiscordAppeal.Status.SUBMITTED)
+        self.assertFalse(row.reviews.exists())
+        self.assertFalse(UnbanJob.objects.exists())
+        self.assertRedirects(self.review(owner, path, decision="denied",
+                                         note="There is no second moderator."), path)
         self.assertTrue(row.reviews.get().fallback_note)
 
     def test_expired_notice_becomes_uncertain_without_resend(self):
@@ -214,3 +228,31 @@ class AppealTests(TestCase):
         self.assertEqual(row.status, DiscordAppeal.Status.ACCEPTED)
         self.assertEqual(row.reviews.count(), 2)
         self.assertEqual(row.reviews.filter(finalized=True).count(), 1)
+
+    def test_final_independent_acceptance_queues_one_matching_unban(self):
+        self.submit(case=self.case())
+        row = DiscordAppeal.objects.get()
+        path = f"/admin/appeals/{row.reference}/"
+        owner = self.reviewer(OWNER, staff=True)
+        second = self.reviewer(REVIEWER)
+        self.assertRedirects(self.review(owner, path), path)
+        self.assertFalse(UnbanJob.objects.exists())
+        self.assertRedirects(self.review(second, path), path)
+        job = UnbanJob.objects.get()
+        self.assertEqual(job.case.subject_id, SUBJECT)
+        self.assertEqual(job.source, "appeal")
+        self.assertEqual(job.requested_by.username, REVIEWER)
+        self.assertEqual(self.review(second, path).status_code, 409)
+        self.assertEqual(UnbanJob.objects.count(), 1)
+
+    def test_denied_and_superseded_cases_never_queue_unban(self):
+        self.submit(case=self.case(issuer=OTHER))
+        row = DiscordAppeal.objects.get()
+        path = f"/admin/appeals/{row.reference}/"
+        owner = self.reviewer(OWNER, staff=True)
+        self.case(issuer=OTHER, number=2)
+        reason = "No independent reviewer is enrolled."
+        self.assertEqual(self.review(owner, path, note=reason).status_code, 409)
+        self.assertFalse(UnbanJob.objects.exists())
+        self.assertRedirects(self.review(owner, path, decision="denied", note=reason), path)
+        self.assertFalse(UnbanJob.objects.exists())

@@ -8,6 +8,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
+from moderation.api import available as moderation_available
+from moderation.queue import enqueue_approved_appeal
+
 from .access import protect
 from .appeal_public import OPEN, enabled
 from .discord_bridge import discord_id
@@ -149,23 +152,29 @@ def record_review(request, appeal, identity):
                 request, appeal, "Explain why independent review is unavailable.", 400
             )
         finalize = True
-    DiscordAppealReview.objects.create(
-        appeal=appeal,
-        reviewer=request.member,
-        reviewer_discord_id=identity,
-        decision=decision,
-        reason=reason,
-        fallback_note=note
-        if finalize and not another and (first is None or previous_reviewer or identity == issuer)
-        else "",
-        finalized=finalize,
-    )
-    appeal.status = decision if finalize else Status.SECOND
-    appeal.public_reason = reason if finalize else ""
-    appeal.save(update_fields=["status", "public_reason"])
-    Audit.objects.create(
-        actor=request.user,
-        event="Discord appeal decided" if finalize else "Discord appeal reviewed",
-        subject=str(appeal.pk),
-    )
+    try:
+        with transaction.atomic():
+            review = DiscordAppealReview.objects.create(
+                appeal=appeal, reviewer=request.member, reviewer_discord_id=identity, decision=decision,
+                reason=reason,
+                fallback_note=(
+                    note if finalize and not another and
+                    (first is None or previous_reviewer or identity == issuer) else ""
+                ),
+                finalized=finalize,
+            )
+            appeal.status = decision if finalize else Status.SECOND
+            appeal.public_reason = reason if finalize else ""
+            appeal.save(update_fields=["status", "public_reason"])
+            if finalize and decision == Status.ACCEPTED:
+                if not moderation_available():
+                    raise ValueError("The unban connection is unavailable. The appeal was not decided.")
+                enqueue_approved_appeal(review=review)
+            Audit.objects.create(
+                actor=request.user, event="Discord appeal decided" if finalize else "Discord appeal reviewed",
+                subject=str(appeal.pk),
+            )
+    except ValueError as exc:
+        appeal.refresh_from_db()
+        return review_page(request, appeal, str(exc), 409)
     return redirect("appeal_review", reference=appeal.reference)
