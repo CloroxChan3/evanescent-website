@@ -1,6 +1,6 @@
 # Evanescent changelog
 
-Dates group verified work from previews, archives and release notes. They do not represent backdated Git commits. Earlier prototypes are included to show why later choices were made.
+This is the record of what shipped and what changed along the way. The earlier entries come from previews, archives and release notes, not old Git commits.
 
 ## December 18, 2026 · RC3 live · Homepage
 
@@ -39,8 +39,8 @@ Dates group verified work from previews, archives and release notes. They do not
 ### Media
 - Added invite-only signup, member email and password, verified email, owner MFA and separate member and owner dashboards.
 - Introduced revocable per-device ShareX upload keys, private-by-default uploads, personal galleries and explicitly shared or unshared links. Legacy public links remained readable; legacy upload keys were retired.
-- Added storage displays, safe deletion, quota enforcement, up to 15 members with 1 GiB each, plus a separate 2 GiB owner allocation. Added audited owner actions for private media inspection and deletion.
-- Added Argon2 password handling, email resets with a five-minute cooldown, and verified email changes that preserve files and keys.
+- Added storage displays, safe deletion, quota enforcement, up to 15 members with 1 GB each, plus 2 GB for the owner. Added audited owner actions for private media inspection and deletion.
+- Used Argon2 for password hashing, email resets with a five-minute cooldown, and verified email changes that preserve files and keys.
 - Added per-member title, site label, description, alt text and accent color controls for shared-image embeds. Actual image and link stay fixed.
 - Used real shadcn registry components to generate server-rendered styles without client-side React in the dashboards. Removed the login infographic and kept native controls accessible.
 

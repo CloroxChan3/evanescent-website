@@ -22,7 +22,7 @@ A static React + Vite site deployed to evanescent.cool. Tailwind and the MIT-lic
 - `src/hooks/`: title animation, reduced-motion preferences, and Audiocn playback hooks.
 - `src/site.css`: theme, layout and responsive styles.
 - `scripts/`: shared shadcn component and stylesheet generation for Evanescent Media.
-- `public/`: local image thumbnails, favicon, avatar, and cleared recordings.
+- `public/`: public files served as-is. Add approved thumbnails, favicon, avatar and audio locally; they aren’t bundled in this public repo.
 
 Six unique clips are drawn from a shuffled rotation once per page load. A browser-local queue consumes the entire catalog before reshuffling, avoiding repeats across consecutive visits. If storage is unavailable, each visit draws a fresh random selection. The radio attempts sound-on autoplay at 20%, respects browser autoplay policy and user pause, and resumes the same track after a clip is closed if it was playing beforehand. A single player owns playback and coordinates handoff across tabs. The OS reduced-motion preference disables the opening waves and animated title and selects a still profile image.
 
@@ -56,9 +56,7 @@ cp .media-css/shadcn.css ../app/static/shadcn.css
 
 The floating transport, track metadata, seeking, time, volume and electric
 visualizer use the original [Audiocn registry](https://audiocn.dev/).
-The controlled adapter connects the components to the single existing
-RadioEngine so autoplay, cross-tab coordination and clip pause/resume
-remain consistent. The visualizer receives the existing analyser's
+Audiocn controls the same RadioEngine used for autoplay, tab handoff and pausing around clips. It doesn’t create a second player. The visualizer receives the existing analyser's
 frequency bands; on browsers without safe Web Audio routing, it uses
 ambient levels. Track catalog durations in seconds are measured from the non-fragmented audio files. Keep the catalogue and audio files in sync; do not replace the measured durations with unverified browser metadata. Audiocn's MIT notice is in AUDIOCN-LICENSE.md.
 
