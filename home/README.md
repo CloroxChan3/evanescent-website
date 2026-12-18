@@ -62,6 +62,13 @@ ambient levels. Track catalog durations in seconds are measured from the non-fra
 
 ## Audio-reactive background
 
-The waves use a bass envelope measured from each hosted track, sampled against the native player clock. This keeps the effect synchronized on touch devices without rerouting playback through Web Audio. It stops when paused, muted, or when the device requests reduced motion. When audio files change, run `python3 scripts/build-wave-energy.py` with FFmpeg, then `npm test`.
+The homepage uses [React Bits Aurora](https://reactbits.dev/backgrounds/aurora) for the blue ribbons.
+It keeps flowing with the music off. While a track plays, its measured bass lifts and brightens the
+ribbons without changing playback or starting a second audio graph. Muting or pausing removes the bass
+pulse, not the flow. Browsers without WebGL2 and devices set to reduced motion get the still gradient.
 
-The original profile GIF loops on the homepage. The reduced-motion preference selects the still portrait instead.
+The vendored component is from [React Bits revision 957dd1c](https://github.com/DavidHDev/react-bits/tree/957dd1c336252fd04179a8b912cb6ddb2b8fd17b/src/content/Backgrounds/Aurora).
+The upstream [license notice](public/react-bits-license.txt) ships with the site. When tracks change,
+run `python3 scripts/build-wave-energy.py` with FFmpeg, then `npm test`.
+
+The original profile GIF still loops. Reduced motion uses the still portrait instead.

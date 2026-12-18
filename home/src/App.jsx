@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import BlueWaves from './components/BlueWaves'
+import AuroraBackground from './components/AuroraBackground'
 import SiteHeader from './components/SiteHeader'
 import IntroSection from './components/IntroSection'
 import ClipsSection from './features/clips/ClipsSection'
@@ -15,7 +15,7 @@ export default function App({ featuredClips }) {
   useAnimatedTitle(motion)
   return (
     <div className="site">
-      <BlueWaves sky={sky} />
+      <AuroraBackground sky={sky} motion={motion} />
       <a className="skip" href="#main">
         Skip to content
       </a>

@@ -99,82 +99,25 @@ button {
     radial-gradient(ellipse at 100% 12%, #153477 0%, transparent 55%),
     radial-gradient(ellipse at 0% 88%, #132451 0%, transparent 62%), #0b111e;
 }
+/* The aurora has its own clock. Bass only lifts the ribbons and their glow. */
+.sky > .sky-aurora {
+  position: absolute;
+  inset: -18% -14%;
+  rotate: -17deg;
+  opacity: calc(0.68 + var(--wave-energy, 0) * 0.29);
+  scale: calc(1 + var(--wave-energy, 0) * 0.045);
+  translate: 0 calc(var(--wave-energy, 0) * 11px);
+  transform-origin: center;
+  transition:
+    opacity 150ms ease-out,
+    scale 170ms ease-out,
+    translate 170ms ease-out;
+}
 .sky::after {
   position: absolute;
   inset: 0;
   content: '';
-  background: radial-gradient(ellipse at 50% 42%, #0b111e99, transparent 73%);
-}
-.wave-canvas {
-  position: absolute;
-  width: 115%;
-  height: 112%;
-  max-width: none;
-  left: -7.5%;
-  top: -6%;
-  overflow: visible;
-}
-.sky-wave {
-  transform-box: view-box;
-  transform-origin: center;
-}
-.sky-wave-front {
-  opacity: 0.69;
-}
-.sky-wave-back {
-  opacity: 0.58;
-}
-.sky-wave-low {
-  opacity: 0.42;
-}
-/* The opening settles; the optional playback below drives the remaining motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .wave-canvas {
-    translate: calc(var(--wave-energy, 0) * 12px) calc(var(--wave-energy, 0) * -36px);
-    scale: calc(1 + var(--wave-energy, 0) * 0.04);
-    transition:
-      translate 220ms ease-out,
-      scale 220ms ease-out;
-  }
-  .sky-wave-front {
-    animation: front-current 4.6s var(--ease);
-  }
-  .sky-wave-back {
-    animation: back-current 4.6s var(--ease);
-  }
-  .sky-wave-low {
-    animation: low-current 4.6s var(--ease);
-  }
-}
-@keyframes front-current {
-  0% {
-    transform: translate(-12%, -9%) rotate(-11deg) scale(1.08);
-  }
-  45% {
-    transform: translate(5%, 5%) rotate(4deg) scale(1.04);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes back-current {
-  0% {
-    transform: translate(10%, 6%) rotate(8deg) scale(1.08);
-  }
-  58% {
-    transform: translate(-4%, -5%) rotate(-4deg);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes low-current {
-  0% {
-    transform: translate(-6%, 8%) rotate(-4deg);
-  }
-  100% {
-    transform: none;
-  }
+  background: radial-gradient(ellipse at 50% 47%, #0b111e99, transparent 75%);
 }
 
 .skip {
