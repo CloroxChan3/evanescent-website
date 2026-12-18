@@ -2,6 +2,10 @@
 
 Evanescent started as a page for my clips and socials. It now includes a city-pop player, a screenshot host, and a blog. Entries from before Git come from previews, archives, and release notes.
 
+## December 18, 2026: Bot dashboard
+
+- Fixed the dashboard so its form fills the screen on mobile. Module switches have room to wrap and are easier to tap. No settings or permissions changed.
+
 ## December 18, 2026: RC3 (homepage)
 
 - Brought back the looping profile GIF and electric-blue waves. The waves follow the bass on all four tracks, including on mobile, and settle when the music is paused or muted. The site follows the device’s reduced-motion setting without a separate toggle.
