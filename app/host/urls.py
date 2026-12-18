@@ -1,5 +1,5 @@
 from django.contrib.auth import views as auth
-from django.urls import path
+from django.urls import include, path
 
 from . import appeal_api, appeal_public, appeal_review
 from . import blog_views as blog
@@ -56,6 +56,7 @@ urlpatterns = [
     path("s/<slug:share_id>/file/", v.shared_file, name="shared_file"),
     path("admin/", v.owner, name="owner"),
     path("admin/bot/", bot.dashboard, name="bot_dashboard"),
+    path("", include("moderation.urls")),
     path("api/discord/v1/config/", bot.config_api),
     path("admin/blog/", blog.dashboard, name="blog_dashboard"),
     path("admin/blog/new/", blog.edit, name="blog_new"),

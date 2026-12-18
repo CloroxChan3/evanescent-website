@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     "host",
+    "moderation",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -114,3 +115,4 @@ DISCORD_CONFIG_KEY = os.getenv("EVANESCENT_DISCORD_CONFIG_KEY", "")
 DISCORD_APPEAL_KEY = os.getenv("EVANESCENT_DISCORD_APPEAL_KEY", "")
 APPEAL_OAUTH_CLIENT_ID = os.getenv("EVANESCENT_APPEAL_OAUTH_CLIENT_ID", "")
 APPEAL_OAUTH_CLIENT_SECRET = os.getenv("EVANESCENT_APPEAL_OAUTH_CLIENT_SECRET", "")
+DISCORD_MODERATION_KEY = os.getenv("EVANESCENT_DISCORD_MODERATION_KEY", "")

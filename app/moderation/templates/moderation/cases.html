@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load shadcn static %}
+{% block title %}Moderation & Cases / Evanescent{% endblock %}
+{% block meta %}<link rel="stylesheet" href="{% static 'moderation/cases.css' %}">{% endblock %}
+{% block body %}
+<section class="page-heading">
+  <div>
+    <p><a href="{% url 'bot_dashboard' %}">Discord bot</a></p>
+    <h1>Moderation &amp; Cases</h1>
+    <p>Private records for{% if guild_id %} server {{ guild_id }}{% else %} your Discord server{% endif %}.</p>
+  </div>
+</section>
+{% if not configured %}
+  <p {% ui_attrs "alert" "" %}>The moderation connection is off. Add its service key before requesting an unban.</p>
+{% endif %}
+<section {% ui_attrs "card" "panel case-filters" %}>
+  <form method="post" aria-label="Filter moderation cases">
+    {% csrf_token %}
+    <div class="form-field">
+      <label {% ui_attrs "label" "" %} for="case-search">Search cases</label>
+      <input {% ui_attrs "input" "" %} type="search" id="case-search" name="q" value="{{ term }}"
+             placeholder="Case number, Discord ID or reason" maxlength="100">
+    </div>
+    <div class="form-field">
+      <label {% ui_attrs "label" "" %} for="case-action">Action</label>
+      <select {% ui_attrs "input" "" %} id="case-action" name="action">
+        <option value="">All actions</option>
+        {% for value, label in actions %}
+          <option value="{{ value }}"{% if value == selected_action %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button {% ui_attrs "button" "" %} type="submit">Search</button>
+  </form>
+</section>
+<section aria-label="Moderation cases" class="case-list">
+  {% for case in cases %}
+    <article {% ui_attrs "card" "panel" %}>
+      <div {% ui_attrs "card-header" "panel-heading" %}>
+        <h2 {% ui_attrs "card-title" "" %}>#{{ case.number }} · {{ case.get_action_display }}</h2>
+        <p {% ui_attrs "card-description" "" %}>
+          {{ case.get_status_display }} · <time datetime="{{ case.created_at|date:'c' }}">{{ case.created_at|date:"M j, Y H:i T" }}</time>
+        </p>
+      </div>
+      <dl class="case-identities">
+        <div><dt>Subject</dt><dd>{{ case.subject_id }}</dd></div>
+        <div><dt>Moderator</dt><dd>{{ case.actor_id }}</dd></div>
+      </dl>
+      <p class="case-reason">{{ case.reason }}</p>
+      {% if case.unban_job %}
+        <p class="case-job">
+          <strong>Unban:</strong>
+          {% if case.unban_job.status == 'claimed' and case.unban_job.claimed_at <= claim_cutoff %}
+            Needs manual verification
+          {% else %}
+            {{ case.unban_job.get_status_display }}
+          {% endif %}
+        </p>
+      {% elif configured and case.action == 'ban' and case.status == 'applied' and not case.superseded %}
+        <form class="case-confirm" method="post" action="{% url 'moderation_unban' case.number %}">
+          {% csrf_token %}
+          <label for="case-confirm-{{ case.number }}">
+            <input type="checkbox" id="case-confirm-{{ case.number }}" name="confirm" value="yes" required>
+            Confirm unban for case #{{ case.number }}
+          </label>
+          <button {% ui_attrs "button-outline" "" %} type="submit">Request unban</button>
+        </form>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>No matching cases.</p>
+  {% endfor %}
+</section>
+{% if cases.has_other_pages %}
+  <form method="post" aria-label="Case pages" class="case-pages">
+    {% csrf_token %}
+    <input type="hidden" name="q" value="{{ term }}">
+    <input type="hidden" name="action" value="{{ selected_action }}">
+    {% if cases.has_previous %}<button {% ui_attrs "button-outline" "" %} type="submit" name="page" value="{{ cases.previous_page_number }}">Previous</button>{% endif %}
+    <span>Page {{ cases.number }} of {{ cases.paginator.num_pages }}</span>
+    {% if cases.has_next %}<button {% ui_attrs "button-outline" "" %} type="submit" name="page" value="{{ cases.next_page_number }}">Next</button>{% endif %}
+  </form>
+{% endif %}
+{% endblock %}

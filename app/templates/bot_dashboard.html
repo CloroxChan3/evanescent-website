@@ -5,7 +5,11 @@
 {% block layout %}workspace bot-workspace{% endblock %}
 {% block body %}
 <section class="bot-heading">
-  <div><h1>Discord bot</h1><p>Manage the modules for your connected server.</p></div>
+  <div>
+    <h1>Discord bot</h1>
+    <p>Manage the modules for your connected server.</p>
+    <p><a href="{% url 'moderation_cases' %}">Moderation &amp; Cases</a></p>
+  </div>
   <div class="bot-status"><span class="status-dot {% if online %}online{% endif %}"></span>{% if online %}Config sync active{% else %}Not connected{% endif %}<small>Server {{ guild_id }}</small>{% if last_poll %}<small>Last sync: {{ last_poll|date:"M j, H:i T" }}</small>{% endif %}</div>
 </section>
 <form class="bot-form" method="post">
