@@ -1,14 +1,14 @@
 # Evanescent
 
-A personal city-pop radio and gaming page, an invite-only screenshot host, and a blog.
+I started this as a page for my clips and socials. Then I added city-pop radio, a place to share screenshots, and a blog.
 
-- [Homepage](https://evanescent.cool/): React, Vite, Tailwind, shadcn/ui and Audiocn.
-- [Media](https://img.evanescent.cool/): Django, ShareX and private-by-default uploads.
-- [Blog](https://blog.evanescent.cool/): Django publishing with an owner-only editor.
+- [Homepage](https://evanescent.cool/): my clips, socials, and the city-pop player.
+- [Media](https://img.evanescent.cool/): invite-only screenshot hosting for ShareX. Uploads stay private until you share them.
+- [Blog](https://blog.evanescent.cool/): public posts with a private editor.
 
-- [Changelog](CHANGELOG.md): from the first concept through the current release.
-- [Versioning and releases](docs/releases.md): branches, evidence, approval and rollback.
-- [Repository layout](docs/repository-layout.md): what belongs in each part of the repo.
-- [Source and assets](docs/source-and-assets.md): repository boundaries and verification.
+## In this repo
 
-                                       
+- [Changelog](CHANGELOG.md): what changed, starting with the first launch.
+- [Repository layout](docs/repository-layout.md): where everything lives and how to run it locally.
+
+This repo has the source and docs, not the private uploads, credentials, or music files. Pushing here does not deploy the sites.

@@ -1,6 +1,6 @@
 # Evanescent Media
 
-Invite-only screenshot hosting at img.evanescent.cool. This Django application is independent of the React homepage, with server-rendered templates and no third-party JavaScript on member or owner pages.
+Media is the invite-only screenshot host at [img.evanescent.cool](https://img.evanescent.cool/). It runs on Django, separate from the React homepage. Member and owner pages don’t load third-party JavaScript.
 
 ## Local development
 
@@ -12,7 +12,7 @@ SHAREX_STATE="$(mktemp -d)" .venv/bin/python manage.py test host
 .venv/bin/ruff format --check host manage.py
 ```
 
-Local mode uses test-only secrets, local storage, and in-memory email; it must never be deployed. Production requires external environment secrets and a dedicated private state directory. 
+Local mode uses test secrets, local storage, and in-memory email. Don’t deploy it. Production uses its own secrets and private storage.
 
 ## Modules
 
@@ -28,9 +28,9 @@ Local mode uses test-only secrets, local storage, and in-memory email; it must n
 - `models.py`: persistence; migrations are separate and immutable.
 - `views.py` and `urls.py`: the public route contract.
 
-## Policy
+## How accounts and uploads work
 
-- Up to 15 invited members, 1 GB each; separate 2 GB owner allocation (17 GB maximum).
+- Up to 15 invited members get 1 GB each. The owner gets a separate 2 GB, for 17 GB total.
 - Upload keys are per-device, revocable, and stored as HMAC digests; no cookie-authenticated uploads.
 - New uploads are private until shared; share links are revocable, and deletions require confirmation.
 - Invites are email-bound, single-use, and expire after 48 hours.
@@ -44,7 +44,7 @@ Local mode uses test-only secrets, local storage, and in-memory email; it must n
 
 ## Deployment
 
-Use an isolated state directory for tests and run `manage.py makemigrations --check --dry-run` before releasing changes. Copy code and templates only. Back up the previous revision; collect or copy the approved static files; gracefully restart the unprivileged service; verify HTTPS, login, signup, password reset, private authorization and the legacy route. Preserve the production state directory, vault, secrets, and existing nginx proxy configuration. Roll back the code if any smoke check fails. Do not use production SMTP in automated tests.
+Test in a separate state directory and run `manage.py makemigrations --check --dry-run` before release. Back up the previous revision, update the approved code, templates and static files, and gracefully restart the service. Check HTTPS, login, signup, password reset, private access, and legacy links. Keep production storage, secrets and nginx configuration in place. Roll back if a smoke check fails. Never send real email from automated tests.
 
 ## Shared shadcn/ui primitives
 
@@ -56,6 +56,4 @@ attributes on semantic HTML and Django form widgets. Native forms, checkboxes
 and progress elements work without JavaScript or a loosened CSP. Site-specific
 layout and animated decor stay in `static/site.css`.
 
-The visual system uses the same ink theme as the homepage, Native HTML progress and details are intentional;
-they keep the media host usable with scripts disabled and strict CSP intact.
-See the site notes in the homepage project for the design audit.
+Media uses the same dark theme as the homepage. Native progress and disclosure controls keep the dashboard usable without scripts. See the [design notes](../home/UNSLOP-DESIGN.md) for what changed.

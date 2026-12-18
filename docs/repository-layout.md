@@ -1,12 +1,12 @@
 # Repository layout
 
-| Directory | Owns |
+| Folder | What’s in it |
 | --- | --- |
-| `home/` | React homepage, shadcn and Audiocn components, radio, clip rotation, and frontend tests. |
-| `app/` | Django Media and Blog application, migrations, templates, and tests. |
-| `edge/` | Loopback nginx fixture and local smoke checks. It does not contain the live VPS configuration. |
-| `docs/` | Release approvals, rollback guidance, and the source and asset policy. |
+| `home/` | The React homepage, radio, clip rotation, and frontend tests. |
+| `app/` | Media and Blog, built on Django. |
+| `edge/` | Local nginx staging and smoke checks. This isn’t the VPS configuration. |
+| `docs/` | Project documentation. |
 
-Media and Blog share Django settings, data migrations, and the owner session. Keep changes to those shared contracts in the same commit as their dependents. Blog specific routing, views, templates, and tests stay separate from Media code within the app.
+Media and Blog share a Django app, migrations, and the owner login. Blog routes, views, templates, and tests have their own files.
 
-
+Start with the [homepage setup](../home/README.md), [Media setup](../app/README.md), [Blog notes](../app/BLOG-README.md), or [local proxy setup](../edge/README.md). For the launch history, see the [changelog](../CHANGELOG.md).
