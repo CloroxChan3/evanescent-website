@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block body %}
+  <section {% ui_attrs "card" "panel narrow" %}>
+    <h1 {% ui_attrs "card-title" "" %}>Invite created</h1>
+    <p>Share this one-time invite link privately with {{ email }}. It won’t be shown again.</p>
+    <label {% ui_attrs "label" "" %}>
+      Invite link<input {% ui_attrs "input" "" %} readonly value="{{ invite_link }}">
+    </label>
+    <label {% ui_attrs "label" "" %}>
+      One-time code<input {% ui_attrs "input" "" %} readonly value="{{ code }}">
+    </label>
+    <a href="{% url 'owner' %}">Return to admin</a>
+  </section>
+{% endblock %}

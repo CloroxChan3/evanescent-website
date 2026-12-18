@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block title %}Confirm email change / Evanescent Media{% endblock %}
+{% block body %}
+  <section {% ui_attrs "card" "panel narrow" %}>
+    <h1 {% ui_attrs "card-title" "" %}>Confirm email change</h1>
+    <p>Use <strong>{{ new_email }}</strong> as your verified sign-in and recovery address? Your other sessions will end.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button {% ui_attrs "button" "" %}>Confirm new email</button>
+    </form>
+    <a href="{% url 'account_settings' %}">Back to settings</a>
+  </section>
+{% endblock %}

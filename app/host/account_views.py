@@ -1,0 +1,187 @@
+"""Invite-only signup, email verification, and sign-in."""
+
+import logging
+import re
+import time
+
+import pyotp
+from cryptography.fernet import Fernet
+from django.conf import settings
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.password_validation import validate_password
+from django.core import signing
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.core.validators import validate_email
+from django.db import IntegrityError, transaction
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods, require_POST
+
+from .access import error
+from .models import Invite, Member
+from .quota import member_count
+from .security import MAX_MEMBERS, digest, limit
+
+User = get_user_model()
+LOG = logging.getLogger(__name__)
+
+
+def verify_message(user):
+    token = signing.dumps({"uid": user.pk, "email": user.email}, salt="sharex-verify")
+    link = settings.ORIGIN + "/verify/" + token + "/"
+    send_mail(
+        "Verify your Evanescent account",
+        "Open this link to confirm your email: " + link,
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email],
+    )
+
+
+@require_http_methods(["GET", "POST"])
+@limit("signup", 8, 900)
+def signup(request):
+    if request.method == "GET":
+        return render(request, "signup.html", {"code": request.GET.get("code", "")[:120]})
+    email = request.POST.get("email", "").strip().lower()
+    code = request.POST.get("code", "").strip()
+    password = request.POST.get("password", "")
+    handle = request.POST.get("username", "").strip().lower()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{2,31}", handle) or handle in {
+        "admin",
+        "owner",
+        "root",
+        "support",
+        "evanescent",
+        "no-reply",
+    }:
+        return error(
+            request,
+            "signup.html",
+            "Choose a username of 3-32 letters, numbers, dots, hyphens or underscores.",
+            code=code,
+        )
+    if len(email) > 150 or len(code) > 120 or len(password) > 256:
+        return error(request, "signup.html", "Invalid signup details.")
+    try:
+        validate_email(email)
+        validate_password(password, User(username=handle, email=email))
+    except ValidationError as exc:
+        return error(request, "signup.html", " ".join(exc.messages))
+    try:
+        with transaction.atomic():
+            invite = Invite.objects.filter(
+                digest=digest("invite", code),
+                email=email,
+                revoked_at=None,
+                claimed_by=None,
+                expires_at__gt=timezone.now(),
+            ).first()
+            if not invite or User.objects.filter(username=email).exists():
+                return error(
+                    request, "signup.html", "This invite is unavailable. Check the email and code."
+                )
+            if member_count() >= MAX_MEMBERS:
+                return error(request, "signup.html", "All member slots are occupied.", code=code)
+            if Member.objects.filter(handle=handle).exists():
+                return error(request, "signup.html", "That username is unavailable.", code=code)
+            user = User.objects.create_user(username=email, email=email, password=password)
+            Member.objects.create(user=user, handle=handle)
+            invite.claimed_by = user
+            invite.save(update_fields=["claimed_by"])
+    except IntegrityError:
+        return error(request, "signup.html", "This invite is unavailable.")
+    try:
+        verify_message(user)
+    except Exception:
+        LOG.warning("Verification email delivery failed for a pending account")
+    return render(request, "sent.html")
+
+
+@require_POST
+@limit("resend", 5, 900)
+def resend(request):
+    email = request.POST.get("email", "").strip().lower()[:150]
+    user = User.objects.filter(
+        username=email, is_active=True, member__verified_on=None, is_staff=False
+    ).first()
+    if user:
+        try:
+            verify_message(user)
+        except Exception:
+            LOG.warning("Verification email delivery failed for a pending account")
+    return render(request, "sent.html")
+
+
+@require_http_methods(["GET", "POST"])
+@limit("verify", 12, 900)
+def verify_email(request, token):
+    try:
+        data = signing.loads(token, salt="sharex-verify", max_age=48 * 3600)
+    except signing.BadSignature:
+        raise Http404
+    member = get_object_or_404(
+        Member,
+        user_id=data["uid"],
+        user__email=data["email"],
+        user__is_active=True,
+        verified_on=None,
+    )
+    if request.method == "POST":
+        Member.objects.filter(pk=member.pk, verified_on=None).update(verified_on=timezone.now())
+        return redirect("login")
+    return render(request, "confirm_email.html")
+
+
+@require_http_methods(["GET", "POST"])
+@limit("login", 12, 900)
+def login_view(request):
+    if request.method == "GET":
+        return render(request, "login.html")
+    email = request.POST.get("email", "").strip().lower()
+    password = request.POST.get("password", "")
+    identifier = email
+    if "@" not in identifier and re.fullmatch(r"[a-z0-9][a-z0-9_.-]{2,31}", identifier):
+        identifier = (
+            Member.objects.filter(handle=identifier, user__is_staff=False)
+            .values_list("user__username", flat=True)
+            .first()
+            or identifier
+        )
+    user = (
+        authenticate(request, username=identifier, password=password)
+        if len(email) <= 150 and len(password) <= 256
+        else None
+    )
+    member = Member.objects.filter(user=user, verified_on__isnull=False).first() if user else None
+    if not member:
+        return error(
+            request, "login.html", "Could not sign in. Check your details and email verification."
+        )
+    if user.is_staff:
+        code = request.POST.get("otp", "")
+        secret = settings.TOTP_KEY
+        if not (secret and member.encrypted_totp and re.fullmatch(r"[0-9]{6}", code)):
+            return error(request, "login.html", "Owner sign-in requires your authenticator code.")
+        totp = pyotp.TOTP(Fernet(secret).decrypt(member.encrypted_totp).decode())
+        now = int(time.time() // 30)
+        accepted = next(
+            (n for n in (now, now - 1, now + 1) if totp.verify(code, for_time=n * 30)), None
+        )
+        if accepted is None or not Member.objects.filter(
+            pk=member.pk, last_totp_window__lt=accepted
+        ).update(last_totp_window=accepted):
+            return error(request, "login.html", "Could not verify that code.")
+    login(request, user)
+    request.session["member_version"] = member.session_version
+    if user.is_staff:
+        request.session["owner_mfa"] = True
+        request.session.set_expiry(2 * 3600)
+    return redirect("owner" if user.is_staff else "media")
+
+
+@require_POST
+def logout_view(request):
+    logout(request)
+    return redirect("login")

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block title %}Email updated / Evanescent Media{% endblock %}
+{% block body %}
+  <section {% ui_attrs "card" "panel narrow" %}>
+    <h1 {% ui_attrs "card-title" "" %}>Email updated</h1>
+    <p>Your new email is verified. Sign in again with the new address or your username.</p>
+    <a {% ui_attrs "button" "" %} href="{% url 'login' %}">Sign in</a>
+  </section>
+{% endblock %}

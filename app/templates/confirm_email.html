@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block body %}
+  <section {% ui_attrs "card" "panel narrow" %}>
+    <h1 {% ui_attrs "card-title" "" %}>Confirm your email</h1>
+    <form method="post">
+      {% csrf_token %}
+      <button {% ui_attrs "button" "" %}>Confirm email</button>
+    </form>
+  </section>
+{% endblock %}

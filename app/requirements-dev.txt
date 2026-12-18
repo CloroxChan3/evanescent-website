@@ -1,0 +1,2 @@
+# Development tools only; not installed by the production service.
+ruff==0.17.6
