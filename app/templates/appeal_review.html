@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block title %}Review Discord appeal / Evanescent{% endblock %}
+{% block body %}
+<section {% ui_attrs "card" "panel" %}>
+  <p><a href="{% url 'appeal_inbox' %}">Back to appeal inbox</a></p>
+  <h1 {% ui_attrs "card-title" "" %}>Discord appeal{% if appeal.case_id %} · Case #{{ appeal.case.case_number }}{% endif %}</h1>
+  <p>{{ appeal.get_status_display }} · Discord ID <code>{{ appeal.subject_id }}</code></p>
+  <h2>Applicant's statement</h2>
+  <p>{{ appeal.statement|linebreaksbr }}</p>
+  {% if review_error %}<p {% ui_attrs "alert" "error" %}>{{ review_error }}</p>{% endif %}
+  {% if is_open %}
+    {% if not reviewer_linked %}
+      <p><a href="{% url 'discord_settings' %}">Link your Discord account</a> before reviewing. This prevents a moderator from appearing as two different reviewers.</p>
+    {% elif not has_verification %}
+      <p>This appeal has no matching bot case. An owner must verify the active ban in Discord before recording a decision.</p>
+      {% if user.is_staff %}
+        <form method="post" class="settings-form">
+          {% csrf_token %}
+          <label><input type="checkbox" name="confirmed_ban" value="yes" required> I checked this Discord user's current server ban.</label>
+          <label for="appeal-issuer">Issuing moderator Discord ID, if known</label>
+          <input {% ui_attrs "input" "" %} name="issuer" id="appeal-issuer" inputmode="numeric" maxlength="20">
+          <button {% ui_attrs "button" "" %} name="action" value="verify">Record verification</button>
+        </form>
+      {% endif %}
+    {% else %}
+      {% if conflicted %}<p>You issued this ban. Another eligible reviewer makes the decision when available.</p>{% endif %}
+      <form method="post" class="settings-form">
+        {% csrf_token %}
+        <label for="appeal-decision">Decision</label>
+        <select {% ui_attrs "input" "" %} name="decision" id="appeal-decision"><option value="accepted">Accept</option><option value="denied">Deny</option></select>
+        <label for="appeal-reason">Reason (visible to the applicant if finalized)</label>
+        <textarea {% ui_attrs "input" "" %} name="reason" id="appeal-reason" minlength="10" maxlength="800" rows="4" required></textarea>
+        {% if can_attest %}
+          <label for="appeal-fallback">If reviewing alone, explain why independent review is unavailable (private)</label>
+          <textarea {% ui_attrs "input" "" %} name="fallback_note" id="appeal-fallback" maxlength="400" rows="3"></textarea>
+        {% endif %}
+        <button {% ui_attrs "button" "" %} name="action" value="review">Record review</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+<section {% ui_attrs "card" "panel" %}>
+  <h2 {% ui_attrs "card-title" "" %}>Review history</h2>
+  <ul>
+    {% for review in reviews %}
+      <li>{{ review.created_at|date:"M j, Y H:i" }}: {{ review.decision }} {% if review.finalized %}(final){% else %}(proposed){% endif %} — {{ review.reason }}
+        {% if review.fallback_note %}<p>Independent review unavailable: {{ review.fallback_note }}</p>{% endif %}
+      </li>
+    {% empty %}<li>No reviews yet.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

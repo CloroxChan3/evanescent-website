@@ -39,7 +39,7 @@
                placeholder="Your password">
       </label>
       <label {% ui_attrs "label" "" %}>
-        Authenticator code <small>Only required for owner accounts.</small><input {% ui_attrs "input" "" %} name="otp"
+        Authenticator code <small>Required for owners and appeal reviewers.</small><input {% ui_attrs "input" "" %} name="otp"
                                                                                   inputmode="numeric"
                                                                                   autocomplete="one-time-code"
                                                                                   maxlength="6"
@@ -49,6 +49,7 @@
     </form>
     <div class="auth-links">
       <a href="{% url 'signup' %}">Have an invite?</a><a href="{% url 'password_reset' %}">Reset password</a>
+      {% if appeals_enabled %}<a href="{% url 'appeal_public' %}">Appeal a Discord ban</a>{% endif %}
     </div>
   </section>
 {% endblock %}

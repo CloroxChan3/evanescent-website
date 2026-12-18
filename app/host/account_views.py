@@ -20,7 +20,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .access import error
-from .models import Invite, Member
+from .models import DiscordAppealReviewer, Invite, Member
 from .quota import member_count
 from .security import MAX_MEMBERS, digest, limit
 
@@ -159,11 +159,12 @@ def login_view(request):
         return error(
             request, "login.html", "Could not sign in. Check your details and email verification."
         )
-    if user.is_staff:
+    appeal_reviewer = DiscordAppealReviewer.objects.filter(member=member).exists()
+    if user.is_staff or appeal_reviewer:
         code = request.POST.get("otp", "")
         secret = settings.TOTP_KEY
         if not (secret and member.encrypted_totp and re.fullmatch(r"[0-9]{6}", code)):
-            return error(request, "login.html", "Owner sign-in requires your authenticator code.")
+            return error(request, "login.html", "This account requires your authenticator code.")
         totp = pyotp.TOTP(Fernet(secret).decrypt(member.encrypted_totp).decode())
         now = int(time.time() // 30)
         accepted = next(
@@ -177,6 +178,9 @@ def login_view(request):
     request.session["member_version"] = member.session_version
     if user.is_staff:
         request.session["owner_mfa"] = True
+    if appeal_reviewer:
+        request.session["appeal_mfa"] = True
+    if user.is_staff or appeal_reviewer:
         request.session.set_expiry(2 * 3600)
     return redirect("owner" if user.is_staff else "media")
 

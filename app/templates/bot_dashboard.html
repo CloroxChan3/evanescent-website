@@ -43,5 +43,6 @@
   <p>Message filters require Message Content intent; welcome and role automation require Server Members intent. Translation requires a configured provider.</p>
   <button {% ui_attrs "button" "" %} type="submit">Save configuration</button>
   <a href="{% url 'discord_settings' %}">Account linking and blog announcements</a>
+  {% if appeals_enabled %}<a href="{% url 'appeal_inbox' %}">Appeal inbox</a>{% endif %}
 </form>
 {% endblock %}

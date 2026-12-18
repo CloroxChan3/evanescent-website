@@ -26,6 +26,7 @@
             <a href="{% url 'blog_dashboard' %}">Blog</a>
             <a href="{% url 'bot_dashboard' %}">Bot</a>
           {% endif %}
+          {% if appeals_enabled and request.session.appeal_mfa and not user.is_staff %}<a href="{% url 'appeal_inbox' %}">Appeals</a>{% endif %}
           <a href="{% url 'account_settings' %}" {% if request.resolver_match.url_name == 'account_settings' %}aria-current="page"{% endif %}>Settings</a>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}

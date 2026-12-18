@@ -45,6 +45,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
+                "host.appeal_public.navigation",
             ]
         },
     }
@@ -109,3 +110,7 @@ DISCORD_MEMBER_KEY = os.getenv("EVANESCENT_DISCORD_MEMBER_KEY", "")
 DISCORD_PUBLISHER_KEY = os.getenv("EVANESCENT_DISCORD_PUBLISHER_KEY", "")
 
 DISCORD_CONFIG_KEY = os.getenv("EVANESCENT_DISCORD_CONFIG_KEY", "")
+
+DISCORD_APPEAL_KEY = os.getenv("EVANESCENT_DISCORD_APPEAL_KEY", "")
+APPEAL_OAUTH_CLIENT_ID = os.getenv("EVANESCENT_APPEAL_OAUTH_CLIENT_ID", "")
+APPEAL_OAUTH_CLIENT_SECRET = os.getenv("EVANESCENT_APPEAL_OAUTH_CLIENT_SECRET", "")

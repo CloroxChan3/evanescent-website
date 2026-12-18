@@ -157,3 +157,76 @@ class DiscordBotConfiguration(models.Model):
     data = models.JSONField(default=dict)
     updated_at = models.DateTimeField(auto_now=True)
     last_poll = models.DateTimeField(null=True, blank=True)
+
+
+class DiscordBanCase(models.Model):
+    guild_id = models.CharField(max_length=20)
+    case_number = models.PositiveBigIntegerField()
+    subject_id = models.CharField(max_length=20)
+    issuer_id = models.CharField(max_length=20)
+    applied_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("guild_id", "case_number"), name="unique_appeal_ban_case"
+            ),
+        ]
+        indexes = [models.Index(fields=["guild_id", "subject_id", "-applied_at"])]
+
+
+class DiscordAppealReviewer(models.Model):
+    member = models.OneToOneField(Member, on_delete=models.CASCADE)
+
+
+class DiscordAppeal(models.Model):
+    class Status(models.TextChoices):
+        SUBMITTED = "submitted", "Awaiting review"
+        SECOND = "second", "Awaiting second review"
+        ACCEPTED = "accepted", "Accepted"
+        DENIED = "denied", "Denied"
+
+    reference = models.CharField(max_length=43, unique=True, editable=False)
+    guild_id = models.CharField(max_length=20)
+    subject_id = models.CharField(max_length=20)
+    case = models.OneToOneField(DiscordBanCase, null=True, blank=True, on_delete=models.PROTECT)
+    statement = models.TextField(max_length=3000)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.SUBMITTED)
+    public_reason = models.CharField(max_length=800, blank=True)
+    manually_verified_at = models.DateTimeField(null=True, blank=True)
+    manual_issuer_id = models.CharField(max_length=20, blank=True)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("guild_id", "subject_id"),
+                condition=models.Q(status__in=("submitted", "second")),
+                name="unique_open_discord_appeal",
+            ),
+        ]
+
+
+class DiscordAppealReview(models.Model):
+    appeal = models.ForeignKey(DiscordAppeal, on_delete=models.CASCADE, related_name="reviews")
+    reviewer = models.ForeignKey(Member, null=True, on_delete=models.SET_NULL)
+    reviewer_discord_id = models.CharField(max_length=20)
+    decision = models.CharField(max_length=12)
+    reason = models.CharField(max_length=800)
+    fallback_note = models.CharField(max_length=400, blank=True)
+    finalized = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class DiscordAppealNotice(models.Model):
+    class State(models.TextChoices):
+        QUEUED = "queued"
+        SENDING = "sending"
+        SENT = "sent"
+        FAILED = "failed"
+        UNCERTAIN = "uncertain"
+
+    appeal = models.OneToOneField(DiscordAppeal, on_delete=models.CASCADE)
+    state = models.CharField(max_length=12, choices=State.choices, default=State.QUEUED)
+    receipt_digest = models.CharField(max_length=64, blank=True)
+    started_at = models.DateTimeField(null=True)

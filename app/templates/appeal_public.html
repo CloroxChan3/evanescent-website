@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block title %}Discord ban appeal / Evanescent{% endblock %}
+{% block body %}
+<section {% ui_attrs "card" "panel" %}>
+  <div {% ui_attrs "card-header" "panel-heading" %}>
+    <h1 {% ui_attrs "card-title" "" %}>Appeal a Discord ban</h1>
+    <p>Use the same Discord account that was banned. You do not need to be in the server or have a Media account.</p>
+  </div>
+  {% if appeal_error %}<p {% ui_attrs "alert" "error" %}>{{ appeal_error }}</p>{% endif %}
+  {% if not identified %}
+    <p>We use your Discord account ID to verify ownership. We do not request your email or server list.</p>
+    <a {% ui_attrs "button" "" %} href="{% url 'appeal_start' %}">Continue with Discord</a>
+  {% else %}
+    <form method="post" action="{% url 'appeal_clear' %}">
+      {% csrf_token %}
+      <button {% ui_attrs "button-outline" "quiet" %}>Use a different Discord account</button>
+    </form>
+    {% if not open_appeal %}
+      <form method="post" class="settings-form">
+        {% csrf_token %}
+        <label for="appeal-case">Ban case</label>
+        <select {% ui_attrs "input" "" %} name="case" id="appeal-case">
+          <option value="">I don't have a listed case</option>
+          {% for case in cases %}<option value="{{ case.pk }}">Case #{{ case.case_number }} · {{ case.applied_at|date:"M j, Y" }}</option>{% endfor %}
+        </select>
+        <label for="appeal-statement">Why are you appealing?</label>
+        <textarea {% ui_attrs "input" "" %} name="statement" id="appeal-statement" minlength="10" maxlength="3000" rows="6" required></textarea>
+        <p>Explain what happened and why you want the ban reviewed. Please leave out passwords, private messages, and other people's personal information.</p>
+        <button {% ui_attrs "button" "" %}>Submit appeal</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+{% if identified %}
+<section {% ui_attrs "card" "panel" %}>
+  <h2 {% ui_attrs "card-title" "" %}>Your appeals</h2>
+  <ul>
+    {% for row in prior %}
+      <li>{% if row.case_id %}Case #{{ row.case.case_number }} · {% endif %}{{ row.submitted_at|date:"M j, Y" }}: {{ row.get_status_display }}
+        {% if row.status == "accepted" %}<p>Your appeal was accepted. This does not confirm that the Discord ban has been removed.</p>{% endif %}
+        {% if row.public_reason %}<p>{{ row.public_reason|linebreaksbr }}</p>{% endif %}
+      </li>
+    {% empty %}<li>No appeals submitted.</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

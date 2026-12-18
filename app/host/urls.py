@@ -1,6 +1,7 @@
 from django.contrib.auth import views as auth
 from django.urls import path
 
+from . import appeal_api, appeal_public, appeal_review
 from . import blog_views as blog
 from . import bot_dashboard as bot
 from . import discord_bridge as discord
@@ -8,6 +9,13 @@ from . import preference_views as prefs
 from . import views as v
 
 urlpatterns = [
+    path("appeal/", appeal_public.entry, name="appeal_public"),
+    path("appeal/discord/", appeal_public.start, name="appeal_start"),
+    path("appeal/callback/", appeal_public.callback, name="appeal_callback"),
+    path("appeal/clear/", appeal_public.clear, name="appeal_clear"),
+    path("admin/appeals/", appeal_review.inbox, name="appeal_inbox"),
+    path("admin/appeals/<slug:reference>/", appeal_review.detail, name="appeal_review"),
+    path("api/discord/v1/appeals/<slug:action>/", appeal_api.endpoint),
     path("", v.gallery),
     path("login/", v.login_view, name="login"),
     path("logout/", v.logout_view, name="logout"),
