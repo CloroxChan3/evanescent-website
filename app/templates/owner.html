@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% load storage_units %}
+{% block title %}Owner console / Evanescent Media{% endblock %}
+{% block layout %}workspace owner-workspace{% endblock %}
+{% block body %}
+  <section {% ui_attrs "card" "panel dashboard-hero" %}>
+    <div {% ui_attrs "card-header" "section-head panel-heading" %}>
+      <div>
+        <p class="tag">01 / Overview</p>
+        <h1 {% ui_attrs "card-title" "" %}>
+          Overview
+        </h1>
+        <p {% ui_attrs "card-description" "" %}>Manage members, invitations, access and storage.</p>
+      </div>
+      <span {% ui_attrs "badge" "status-pill" %}><span class="signal"></span> Owner access</span>
+    </div>
+    <div class="storage-grid">
+    <div {% ui_attrs "card" "storage" %}>
+      <div>
+        <small>Member storage</small><strong>{{ member_used|decimal_size }} <span>/ {{ member_pool_cap|decimal_size }}</span></strong>
+      </div>
+      <progress value="{{ member_used }}"
+                max="{{ member_pool_cap }}"
+                aria-label="Member storage used">
+      </progress>
+    </div>
+    <div {% ui_attrs "card" "storage" %}>
+      <div>
+        <small>Owner storage (including legacy)</small><strong>{{ owner_used|decimal_size }} <span>/ {{ owner_cap|decimal_size }}</span></strong>
+      </div>
+      <progress value="{{ owner_used }}"
+                max="{{ owner_cap }}"
+                aria-label="Owner storage used">
+      </progress>
+    </div>
+    <div {% ui_attrs "card" "storage" %}>
+      <div>
+        <small>Member slots</small><strong>{{ member_count }} <span>/ {{ max_members }} members</span></strong><small>{{ pending_count }} pending invitations</small>
+      </div>
+      <progress value="{{ member_count }}"
+                max="{{ max_members }}"
+                aria-label="Member slots occupied">
+      </progress>
+    </div>
+    </div>
+  </section>
+  <section {% ui_attrs "card" "panel invite-panel" %}>
+    <p class="tag">02 / Invitations</p>
+    <h2 {% ui_attrs "card-title" "" %}>Create an invite</h2>
+    <p>One account per code. Expires in 48 hours and is bound to their email.</p>
+    <form class="actions" method="post" action="{% url 'create_invite' %}">
+      {% csrf_token %}
+      <label {% ui_attrs "label" "" %}>
+        Invitee email
+        <input {% ui_attrs "input" "" %} type="email" name="email" maxlength="150" required>
+      </label>
+      <button {% ui_attrs "button" "" %}>Create invite</button>
+    </form>
+    {% for i in invites %}
+      <div class="record">
+        <span>
+          {{ i.email }}
+          <small>{% if i.claimed_by_id %}Claimed{% elif i.revoked_at %}Revoked{% else %}Expires {{ i.expires_at }}{% endif %}</small>
+        </span>
+        {% if not i.claimed_by_id and not i.revoked_at %}
+          <form method="post" action="{% url 'revoke_invite' i.pk %}">
+            {% csrf_token %}
+            <button {% ui_attrs "button-outline" "quiet" %}>Revoke invite</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </section>
+  <section {% ui_attrs "card" "panel members-panel" %}>
+    <p class="tag">03 / Members</p>
+    <h2 {% ui_attrs "card-title" "" %}>Members</h2>
+    {% for m in members %}
+      <article {% ui_attrs "card" "entry" %}>
+        <h3 {% ui_attrs "card-title" "" %}>{{ m.handle|default:m.user.email }}</h3>
+        <p>{{ m.user.email }} · {{ m.used|decimal_size }} of {{ m.cap_bytes|decimal_size }} used · {% if m.delete_after %}Deletion scheduled for {{ m.delete_after|date:"M j, Y" }}{% elif not m.user.is_active %}Suspended{% elif not m.verified_on %}Email pending{% else %}Active{% endif %}</p>
+        <a {% ui_attrs "button-outline" "admin-link" %} href="{% url 'inventory' m.pk %}">View media inventory</a>
+        <form method="post" action="{% url 'manage_member' m.pk %}" class="actions">
+          {% csrf_token %}
+          <label {% ui_attrs "label" "" %}>
+            Cap in MB
+            <input {% ui_attrs "input" "" %} type="number" name="cap" min="1" max="1000" placeholder="1000">
+          </label>
+          <button {% ui_attrs "button" "" %} name="action" value="set_cap">Set cap</button>
+          <button {% ui_attrs "button-outline" "quiet" %} name="action"
+                                                                        value="revoke_keys"
+
+                                                                        formnovalidate>Revoke keys</button>
+          <button {% ui_attrs "button-outline" "quiet" %} name="action"
+                  value="{% if m.user.is_active %}suspend{% else %}restore{% endif %}"
+
+                  formnovalidate>{% if m.user.is_active %}Suspend access{% else %}Restore access{% endif %}</button>
+        </form>
+      </article>
+    {% empty %}
+      <div class="empty-state compact">
+        <h3 {% ui_attrs "card-title" "" %}>No invited accounts</h3>
+        <p>Create an invitation to get started.</p>
+      </div>
+    {% endfor %}
+  </section>
+  <section {% ui_attrs "card" "panel audit-panel" %}>
+    <p class="tag">04 / Audit log</p>
+    <h2 {% ui_attrs "card-title" "" %}>Audit activity</h2>
+    {% for a in audit %}
+      <div class="record">
+        <span>{{ a.event }} · #{{ a.subject }} {% if a.reason %}<small>{{ a.reason }}</small>{% endif %}</span><small>{{ a.created_at }}</small>
+      </div>
+    {% empty %}
+      <div class="empty-state compact">
+        <p>No recorded actions</p>
+      </div>
+    {% endfor %}
+  </section>
+{% endblock %}

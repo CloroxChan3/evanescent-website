@@ -1,0 +1,51 @@
+{% load shadcn %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow,noarchive">
+    <title>{% block title %}Evanescent Media{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'shadcn.css' %}?v=registry-2">
+    <link rel="stylesheet" href="{% static 'site.css' %}?v=interaction-2">
+    {% block meta %}{% endblock %}
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 13l3-3 5 5"/><circle cx="15.5" cy="8.5" r="1"/></svg>
+        <strong>Evanescent Media</strong>
+      </a>
+      <nav aria-label="Main">
+        {% if user.is_authenticated %}
+          <a href="{% url 'media' %}" {% if request.resolver_match.url_name == 'media' %}aria-current="page"{% endif %}>My media</a>
+          {% if user.is_staff %}
+            <a href="{% url 'owner' %}" {% if request.resolver_match.url_name == 'owner' %}aria-current="page"{% endif %}>Admin</a>
+            <a href="{% url 'blog_dashboard' %}">Blog</a>
+            <a href="{% url 'bot_dashboard' %}">Bot</a>
+          {% endif %}
+          {% if appeals_enabled and request.session.appeal_mfa and not user.is_staff %}<a href="{% url 'appeal_inbox' %}">Appeals</a>{% endif %}
+          <a href="{% url 'account_settings' %}" {% if request.resolver_match.url_name == 'account_settings' %}aria-current="page"{% endif %}>Settings</a>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button {% ui_attrs "button-outline" "quiet" %}>Sign out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" {% if request.resolver_match.url_name == 'login' %}aria-current="page"{% endif %}>Sign in</a>
+          <a href="{% url 'signup' %}" {% if request.resolver_match.url_name == 'signup' %}aria-current="page"{% endif %}>Use invite</a>
+        {% endif %}
+      </nav>
+    </header>
+    <main id="content" class="{% block layout %}workspace{% endblock %}">
+      {% if error %}<p {% ui_attrs "alert" "error" %}>{{ error }}</p>{% endif %}
+      {% block body %}{% endblock %}
+    </main>
+    <footer>
+      <span>Evanescent Media <span class="footer-dot">/</span> Private by default</span>
+      <a href="https://evanescent.cool/">evanescent.cool</a>
+    </footer>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

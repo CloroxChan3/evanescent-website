@@ -1,0 +1,100 @@
+.bot-workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+.bot-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.bot-form > button {
+  justify-self: start;
+  min-height: 44px;
+}
+.bot-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.bot-heading h1 { margin: 0; }
+.bot-heading p { margin: .4rem 0; }
+.bot-status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .25rem .5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bot-status small { grid-column: 2; }
+.status-dot {
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  background: #777;
+}
+.status-dot.online { background: #22c55e; }
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 12px;
+}
+.module-grid .form-field { min-width: 0; }
+.module-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.module-toggle:focus-within { border-color: var(--ring); }
+.module-toggle input {
+  flex-shrink: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: #2563eb;
+}
+
+.bot-heading .admin-actions {
+  margin-top: 12px;
+}
+.bot-save-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--ring);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+}
+.bot-form > .admin-link {
+  justify-self: start;
+}
+.module-toggle {
+  background: var(--background);
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+.module-toggle:has(input:checked) {
+  border-color: var(--ring);
+  background: var(--secondary);
+}
+.module-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .module-toggle:hover {
+    background: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .module-toggle {
+    transition: none;
+  }
+}

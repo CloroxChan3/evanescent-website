@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load shadcn static %}
+{% block title %}{% if post %}Edit post{% else %}New post{% endif %} / Evanescent Blog{% endblock %}
+{% block meta %}<link rel="stylesheet" href="{% static 'blog/admin.css' %}">{% endblock %}
+{% block body %}
+  <section {% ui_attrs 'card' 'panel blog-admin' %}>
+    <a href="{% url 'blog_dashboard' %}">← All posts</a>
+    <div class="blog-admin-heading">
+      <div><h1>{% if post %}Edit post{% else %}New post{% endif %}</h1><p>Private until you publish. Paragraph breaks in your article are preserved.</p></div>
+      {% if post.published_at %}<span {% ui_attrs 'badge' '' %}>Published</span>{% endif %}
+    </div>
+    <form method="post" class="blog-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+      <div class="blog-field">{% ui_label field %}{% ui_field field %}{{ field.errors }}</div>
+      {% endfor %}
+      <div class="blog-admin-actions">
+        <button {% ui_attrs 'button-outline' '' %} name="action" value="save">{% if post.published_at %}Save changes live{% else %}Save draft{% endif %}</button>
+        {% if post.published_at %}
+        <button {% ui_attrs 'button-outline' '' %} name="action" value="unpublish" formnovalidate>Unpublish</button>
+        {% else %}
+        <button {% ui_attrs 'button' '' %} name="action" value="publish">Publish post</button>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+{% endblock %}

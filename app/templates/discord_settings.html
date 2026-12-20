@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block title %}Discord / Evanescent Media{% endblock %}
+{% block body %}
+  <section {% ui_attrs "card" "panel" %}>
+    <div {% ui_attrs "card-header" "panel-heading" %}>
+      <h1 {% ui_attrs "card-title" "" %}>Discord</h1>
+      <p {% ui_attrs "card-description" "" %}>Check your storage in a private bot reply.</p>
+    </div>
+    {% if notice %}<p role="alert">{{ notice }}</p>{% endif %}
+    {% if code %}
+      <p role="status">Link code: <code>{{ code }}</code></p>
+      <p>Paste it into <code>/link</code> within five minutes. Don't post it in chat.</p>
+    {% endif %}
+    <form method="post" class="settings-form">
+      {% csrf_token %}
+      {% if account %}
+        {% if link_expired %}
+          <p>Account security changed. Unlink Discord, then link it again.</p>
+        {% else %}
+          <p>Discord account linked.</p>
+        {% endif %}
+        <button {% ui_attrs "button-outline" "" %} name="action" value="unlink">Unlink Discord</button>
+      {% else %}
+        <button {% ui_attrs "button" "" %} name="action" value="link">Get a link code</button>
+      {% endif %}
+    </form>
+    <p><a href="{% url 'account_settings' %}">Back to settings</a></p>
+  </section>
+  {% if user.is_staff %}
+    <section {% ui_attrs "card" "panel" %}>
+      <div {% ui_attrs "card-header" "panel-heading" %}>
+        <h2 {% ui_attrs "card-title" "" %}>Blog announcements</h2>
+        <p {% ui_attrs "card-description" "" %}>Copy a channel ID from your Discord server. The bot checks its permissions before posting.</p>
+      </div>
+      <form method="post" class="settings-form">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="discord-channel">Channel ID</label>
+          <input {% ui_attrs "input" "" %} id="discord-channel" name="channel_id"
+                 value="{{ channel_value }}" inputmode="numeric" pattern="[0-9]{17,20}" required>
+        </div>
+        <button {% ui_attrs "button" "" %} name="action" value="channel">Save channel</button>
+        {% if destination %}
+          <button {% ui_attrs "button-outline" "" %} name="action" value="disable" formnovalidate>
+            Turn off announcements
+          </button>
+        {% endif %}
+      </form>
+      <h3>Recent announcements</h3>
+      <ul>
+        {% for announcement in announcements %}
+          <li>{{ announcement.post.title }}: {{ announcement.get_status_display }}</li>
+        {% empty %}
+          <li>No announcements yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% load static shadcn %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111e">
+  <title>{% block title %}Evanescent Blog{% endblock %}</title>
+  <meta name="description" content="{% block description %}Posts from Evanescent.{% endblock %}">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:site_name" content="Evanescent Blog">
+  <meta property="og:type" content="{% if post %}article{% else %}website{% endif %}">
+  <meta property="og:title" content="{{ post.title|default:'Evanescent Blog' }}">
+  <meta property="og:description" content="{% if post %}{{ post.summary|default:post.body|truncatewords:25 }}{% else %}Notes and updates from Evanescent.{% endif %}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ blog_origin }}{% static 'blog/avatar.jpg' %}">
+  <meta property="og:image:alt" content="Evanescent profile image">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="{% static 'blog/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'shadcn.css' %}?v=registry-2">
+  <link rel="stylesheet" href="{% static 'blog/site.css' %}?v=avatar-2">
+</head>
+<body class="blog">
+  <a href="#content" class="skip">Skip to content</a>
+  <header class="blog-header shell">
+    <a class="brand" href="{% url 'blog_index' %}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4Zm0 12h15M8 8h7M8 12h7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Evanescent Blog</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="https://evanescent.cool/">Home</a>
+      <a href="https://img.evanescent.cool/">Media</a>
+      <a href="{{ owner_url }}">Admin</a>
+    </nav>
+  </header>
+  <main id="content" class="shell">
+    {% block body %}{% endblock %}
+  </main>
+  <footer class="shell blog-footer">
+    <span>Evanescent / Blog</span>
+    <a href="https://evanescent.cool/">evanescent.cool</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block body %}
+  <section {% ui_attrs "card" "panel narrow" %}>
+    <h1 {% ui_attrs "card-title" "" %}>Check your email</h1>
+    <p>If your email has a pending account, look for a verification message.</p>
+    <form method="post" action="{% url 'resend' %}">
+      {% csrf_token %}
+      <label {% ui_attrs "label" "" %}>
+        Email
+        <input {% ui_attrs "input" "" %} type="email" name="email" autocomplete="email" required>
+      </label>
+      <button {% ui_attrs "button-outline" "quiet" %}>Resend verification</button>
+    </form>
+  </section>
+{% endblock %}

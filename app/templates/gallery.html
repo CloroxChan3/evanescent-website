@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% load storage_units %}
+{% block title %}My media / Evanescent Media{% endblock %}
+{% block layout %}workspace gallery-workspace{% endblock %}
+{% block body %}
+  <section {% ui_attrs "card" "panel library-panel" %}>
+    <div {% ui_attrs "card-header" "section-head panel-heading" %}>
+      <div>
+        <p class="tag">01 / Library</p>
+        <h1 {% ui_attrs "card-title" "" %}>
+          My media
+        </h1>
+        <p {% ui_attrs "card-description" "" %}>{% if handle %}Signed in as {{ handle }}. {% endif %}Your captures, just for you until you share them.</p>
+      </div>
+      <span {% ui_attrs "badge" "status-pill" %}><span class="signal"></span> Private by default</span>
+    </div>
+    <div {% ui_attrs "card" "storage" %}>
+      <div>
+        <small>Storage used</small><strong>{{ used|decimal_size }} <span> / {{ cap|decimal_size }}</span></strong>
+      </div>
+      <progress value="{{ used }}" max="{{ cap }}" aria-label="Your storage used">
+      </progress>
+    </div>
+    <div class="media-grid">
+      {% for file in files %}
+        <article {% ui_attrs "card" "card" %}>
+          <a class="media-thumbnail" href="{% url 'private_item' file.private_id %}">
+            <img src="{% url 'private_file' file.private_id %}"
+                 alt="Your uploaded image"
+                 loading="lazy"
+                 decoding="async">
+          </a>
+          <div {% ui_attrs "card-content" "card-body" %}>
+            <span {% ui_attrs "badge" "media-status" %}>{% if file.share_id %}Shared by link{% else %}Private{% endif %}</span>
+            <small>{{ file.size|filesizeformat }} · {{ file.created_at|date:"M j, Y" }}</small>
+            {% if file.share_id %}
+              <a href="{% url 'shared_preview' file.share_id %}">Open share link</a>
+              <input {% ui_attrs "input" "" %}
+                readonly
+                aria-label="Public share link"
+                value="{{ request.scheme }}://{{ request.get_host }}{% url 'shared_preview' file.share_id %}">
+            {% endif %}
+            <div class="actions">
+              <form method="post"
+                    action="{% if file.share_id %}{% url 'unshare' file.private_id %}{% else %}{% url 'share' file.private_id %}{% endif %}">
+                {% csrf_token %}
+                <button {% ui_attrs "button-outline" "quiet" %}>{% if file.share_id %}Unshare{% else %}Share{% endif %}</button>
+              </form>
+            </div>
+            <details>
+              <summary>Delete image</summary>
+              <form method="post" action="{% url 'remove' file.private_id %}">
+                {% csrf_token %}
+                <label {% ui_attrs "label" "check" %}>
+                  <input type="checkbox" name="confirm" value="delete" required>
+                  Permanently delete and break its links
+                </label>
+                <button {% ui_attrs "button-destructive" "danger" %}>Delete image</button>
+              </form>
+            </details>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty-state">
+          <h3 {% ui_attrs "card-title" "" %}>No uploads yet</h3>
+          <p>Set up ShareX with a device configuration to upload your first screenshot.</p>
+          <a href="#devices">Set up ShareX</a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  <section {% ui_attrs "card" "panel device-panel" %} id="devices">
+    <p class="tag">02 / ShareX</p>
+    <h2 {% ui_attrs "card-title" "" %}>Upload devices</h2>
+    <p>Download a config and import it into ShareX. Treat the file like a password. Each new upload is private and ShareX returns its private page link.</p>
+    <form method="post" action="{% url 'issue_key' %}" class="actions">
+      {% csrf_token %}
+      <label {% ui_attrs "label" "" %}>
+        Device name
+        <input {% ui_attrs "input" "" %} name="label" placeholder="My PC" maxlength="80">
+      </label>
+      <button {% ui_attrs "button" "" %}>Download ShareX config</button>
+    </form>
+    {% for key in keys %}
+      <div class="record">
+        <span>{{ key.label }}</span>
+        <form method="post" action="{% url 'revoke_key' key.pk %}">
+          {% csrf_token %}
+          <button {% ui_attrs "button-outline" "quiet" %}>Revoke key</button>
+        </form>
+      </div>
+    {% endfor %}
+  </section>
+{% endblock %}

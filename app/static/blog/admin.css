@@ -1,0 +1,12 @@
+.blog-admin { display: grid; gap: 20px; width: min(100%, 840px); margin-inline: auto; }
+.blog-admin-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.blog-admin-heading p { margin: 0; }
+.blog-admin-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.blog-admin-actions a { text-decoration: none; }
+.blog-admin-actions [data-variant="default"] { color: var(--primary-foreground); }
+.blog-record { overflow-wrap: anywhere; }
+.blog-form { display: grid; gap: 20px; }
+.blog-field { display: grid; gap: 8px; min-width: 0; }
+.blog-field textarea { min-height: 80px; height: auto; resize: vertical; line-height: 1.65; padding: 12px; }
+.blog-field textarea[name="body"] { min-height: 300px; }
+.blog-field .errorlist { color: #fda4af; margin: 0; padding-left: 18px; }

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block title %}Sign in / Evanescent Media{% endblock %}
+{% block layout %}auth-shell{% endblock %}
+{% block body %}
+  <section class="welcome" aria-labelledby="welcome-title">
+    <p class="tag"><span class="signal"></span> Invite-only media hosting</p>
+    <h1 id="welcome-title">A private home<br>for your screenshots</h1>
+    <p class="lede">Keep captures private, organize them in your own library, and share a link when you're ready.</p>
+    <ul class="feature-list">
+      <li><strong>Private by default</strong><small>Share a link only when you choose.</small></li>
+      <li><strong>Invite only</strong><small>Accounts are created with an email-bound invite.</small></li>
+      <li><strong>ShareX ready</strong><small>Upload directly from your desktop.</small></li>
+    </ul>
+  </section>
+  <section {% ui_attrs "card" "panel auth-card" %}>
+    <div {% ui_attrs "card-header" "panel-heading" %}>
+      <h2 {% ui_attrs "card-title" "auth-title" %}>Sign in</h2>
+      <p {% ui_attrs "card-description" "" %}>Access your media library.</p>
+    </div>
+    <form method="post" data-login-form>
+      {% csrf_token %}
+      <label {% ui_attrs "label" "" %}>
+        Username or email
+        <input {% ui_attrs "input" "" %} name="email"
+               type="text"
+               autocomplete="username"
+               maxlength="150"
+               required
+               placeholder="Your username or email">
+      </label>
+      <label {% ui_attrs "label" "" %}>
+        Password
+        <input {% ui_attrs "input" "" %} name="password"
+               type="password"
+               autocomplete="current-password"
+               maxlength="256"
+               required
+               placeholder="Your password">
+      </label>
+      <label {% ui_attrs "label" "" %}>
+        Authenticator code <small>Required for owners and appeal reviewers.</small><input {% ui_attrs "input" "" %} name="otp"
+                                                                                  inputmode="numeric"
+                                                                                  autocomplete="one-time-code"
+                                                                                  maxlength="6"
+                                                                                  placeholder="000000">
+      </label>
+      <button type="submit" {% ui_attrs "button" "primary-wide login-submit" %}>
+        <span data-login-label>Sign in</span>
+      </button>
+      <span class="login-announcement" role="status" aria-atomic="true" data-login-status></span>
+    </form>
+    <div class="auth-links">
+      <a href="{% url 'signup' %}">Have an invite?</a><a href="{% url 'password_reset' %}">Reset password</a>
+      {% if appeals_enabled %}<a href="{% url 'appeal_public' %}">Appeal a Discord ban</a>{% endif %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {% if login_progress_nonce %}
+    <script nonce="{{ login_progress_nonce }}">
+      (() => {
+        const form = document.querySelector('[data-login-form]');
+        const button = form.querySelector('button[type="submit"]');
+        const label = form.querySelector('[data-login-label]');
+        const status = form.querySelector('[data-login-status]');
+        const restingLabel = label.textContent;
+        let pending = false;
+        let timers = [];
+
+        function announce(message) {
+          label.textContent = message;
+          status.textContent = message;
+        }
+
+        form.addEventListener('submit', (event) => {
+          if (pending) {
+            event.preventDefault();
+            return;
+          }
+          pending = true;
+          button.setAttribute('aria-disabled', 'true');
+          button.dataset.pending = '';
+          announce('Signing in…');
+          // These messages describe the browser's wait, not server-side milestones.
+          timers = [
+            window.setTimeout(() => announce('Waiting for Media…'), 1200),
+            window.setTimeout(() => announce('Still waiting…'), 5200),
+          ];
+        });
+
+        // Back/forward cache can restore the submitted page without re-running its script.
+        window.addEventListener('pageshow', () => {
+          timers.forEach((timer) => window.clearTimeout(timer));
+          timers = [];
+          pending = false;
+          button.removeAttribute('aria-disabled');
+          delete button.dataset.pending;
+          label.textContent = restingLabel;
+          status.textContent = '';
+        });
+      })();
+    </script>
+  {% endif %}
+{% endblock %}
