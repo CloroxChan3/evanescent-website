@@ -1,0 +1,53 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '../src/components/ui/button.tsx';
+@source '../src/components/ui/card.tsx';
+@source '../src/components/ui/input.tsx';
+@source '../src/components/ui/label.tsx';
+@source '../src/components/ui/badge.tsx';
+@source '../src/components/ui/alert.tsx';
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+:root {
+  --radius: 0.625rem;
+  --background: #0b111e;
+  --foreground: #eef0f5;
+  --card: #141c2b;
+  --card-foreground: var(--foreground);
+  --popover: #141c2b;
+  --popover-foreground: var(--foreground);
+  --primary: #d9e6f8;
+  --primary-foreground: #111a2b;
+  --secondary: #222c3e;
+  --secondary-foreground: var(--foreground);
+  --muted: #263247;
+  --muted-foreground: #a8b3c7;
+  --accent: #293a53;
+  --accent-foreground: var(--foreground);
+  --destructive: #e5484d;
+  --border: #eef0f51f;
+  --input: #eef0f534;
+  --ring: #80b7fb;
+}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block title %}Sign in / Evanescent Media{% endblock %}
+{% block layout %}auth-shell{% endblock %}
+{% block body %}
+  <section class="welcome" aria-labelledby="welcome-title">
+    <p class="tag"><span class="signal"></span> Invite-only media hosting</p>
+    <h1 id="welcome-title">A private home<br>for your screenshots</h1>
+    <p class="lede">Keep captures private, organize them in your own library, and share a link when you're ready.</p>
+    <ul class="feature-list">
+      <li><strong>Private by default</strong><small>Share a link only when you choose.</small></li>
+      <li><strong>Invite only</strong><small>Accounts are created with an email-bound invite.</small></li>
+      <li><strong>ShareX ready</strong><small>Upload directly from your desktop.</small></li>
+    </ul>
+  </section>
+  <section {% ui_attrs "card" "panel auth-card" %}>
+    <div {% ui_attrs "card-header" "panel-heading" %}>
+      <h2 {% ui_attrs "card-title" "auth-title" %}>Sign in</h2>
+      <p {% ui_attrs "card-description" "" %}>Access your media library.</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <label {% ui_attrs "label" "" %}>
+        Username or email
+        <input {% ui_attrs "input" "" %} name="email"
+               type="text"
+               autocomplete="username"
+               maxlength="150"
+               required
+               placeholder="Your username or email">
+      </label>
+      <label {% ui_attrs "label" "" %}>
+        Password
+        <input {% ui_attrs "input" "" %} name="password"
+               type="password"
+               autocomplete="current-password"
+               maxlength="256"
+               required
+               placeholder="Your password">
+      </label>
+      <label {% ui_attrs "label" "" %}>
+        Authenticator code <small>Required for owners and appeal reviewers.</small><input {% ui_attrs "input" "" %} name="otp"
+                                                                                  inputmode="numeric"
+                                                                                  autocomplete="one-time-code"
+                                                                                  maxlength="6"
+                                                                                  placeholder="000000">
+      </label>
+      <button {% ui_attrs "button" "primary-wide" %}>Sign in</button>
+    </form>
+    <div class="auth-links">
+      <a href="{% url 'signup' %}">Have an invite?</a><a href="{% url 'password_reset' %}">Reset password</a>
+      {% if appeals_enabled %}<a href="{% url 'appeal_public' %}">Appeal a Discord ban</a>{% endif %}
+    </div>
+  </section>
+{% endblock %}

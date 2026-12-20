@@ -1,0 +1,64 @@
+{% extends 'blog/public_base.html' %}
+{% load shadcn static %}
+{% block body %}
+  <section class="intro">
+    <svg class="hero-waves" width="100%" height="100%" viewBox="0 0 900 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="blue-swell" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#1b4aee" stop-opacity=".1"/><stop offset=".55" stop-color="#357cff" stop-opacity=".65"/><stop offset="1" stop-color="#5bbcff" stop-opacity=".15"/></linearGradient></defs>
+      <g class="swell"><path fill="url(#blue-swell)" d="M-140 270C90 10 260 270 480 130S780 -20 1040 120v200H-140Z"/><path fill="none" stroke="#80b7fb" stroke-opacity=".6" d="M-140 237C90 -23 260 237 480 97S780 -53 1040 87"/></g>
+      <path fill="none" stroke="#80b7fb" stroke-opacity=".3" d="M-140 294C90 34 260 294 480 154S780 4 1040 144"/>
+    </svg>
+    <div class="intro-content">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="{% static 'blog/avatar.jpg' %}">
+        <source type="image/webp" srcset="{% static 'blog/avatar.webp' %}">
+        <img class="avatar" src="{% static 'blog/avatar.gif' %}" alt="" width="420" height="420">
+      </picture>
+      <div class="intro-copy">
+        <h1>Blog</h1>
+        <p>Notes, updates, and things worth writing about.</p>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="post-heading" class="feed">
+    <div class="feed-heading">
+      <h2 id="post-heading">Posts</h2>
+      {% if has_posts %}
+      <form class="filter" method="get">
+        <label class="sr-only" for="search">Search posts</label>
+        <input {% ui_attrs 'input' '' %} id="search" name="q" value="{{ query }}" placeholder="Search posts" maxlength="100">
+        {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+        <button {% ui_attrs 'button-outline' '' %} type="submit">Search</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if categories %}
+    <nav class="categories" aria-label="Categories">
+      <a {% ui_attrs 'badge' '' %} {% if not category %}aria-current="true"{% endif %} href="{% querystring category=None page=None %}">All</a>
+      {% for tag in categories %}
+      <a {% ui_attrs 'badge' '' %} {% if category == tag %}aria-current="true"{% endif %} href="{% querystring category=tag page=None %}">{{ tag }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <div class="post-list">
+      {% for post in posts %}
+      <article {% ui_attrs 'card' 'post-card' %}>
+        <div class="post-meta"><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:'M j, Y' }}</time>{% if post.category %}<span {% ui_attrs 'badge' '' %}>{{ post.category }}</span>{% endif %}</div>
+        <h3><a href="{% url 'blog_article' post.slug %}">{{ post.title }} <span aria-hidden="true">→</span></a></h3>
+        <p>{{ post.summary|default:post.body|truncatewords:36 }}</p>
+      </article>
+      {% empty %}
+      <div {% ui_attrs 'card' 'empty' %}>
+        <h3>{% if query or category %}No matching posts{% else %}No posts yet{% endif %}</h3>
+        <p>{% if query or category %}Try another search or category.{% else %}New posts will appear here once published.{% endif %}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% if posts.has_other_pages %}
+    <nav class="pager" aria-label="Pages">
+      {% if posts.has_previous %}<a href="{% querystring page=posts.previous_page_number %}">Previous</a>{% endif %}
+      <span>{{ posts.number }} / {{ posts.paginator.num_pages }}</span>
+      {% if posts.has_next %}<a href="{% querystring page=posts.next_page_number %}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+{% endblock %}

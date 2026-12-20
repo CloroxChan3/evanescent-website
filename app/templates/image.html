@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block title %}Evanescent{% endblock %}
+{% block meta %}
+  {% if og_image %}
+    {% if embed.title %}
+      <meta property="og:title" content="{{ embed.title }}">
+    {% endif %}
+    {% if embed.site_name %}
+      <meta property="og:site_name" content="{{ embed.site_name }}">
+    {% endif %}
+    {% if embed.description %}
+      <meta property="og:description" content="{{ embed.description }}">
+    {% endif %}
+    <meta property="og:image" content="{{ og_image }}">
+    {% if embed.image_alt %}
+      <meta property="og:image:alt" content="{{ embed.image_alt }}">
+    {% endif %}
+    <meta name="theme-color" content="{{ embed.color }}">
+  {% endif %}
+{% endblock %}
+{% block body %}
+  <section {% ui_attrs "card" "panel" %}>
+    <h1 {% ui_attrs "card-title" "" %}>Image preview</h1>
+    <img class="full-image" src="{{ image_url }}" alt="Uploaded image">
+  </section>
+{% endblock %}

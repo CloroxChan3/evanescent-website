@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block body %}
+  <section {% ui_attrs "card" "panel narrow" %}>
+    <p class="tag">Invite-only screenshot host</p>
+    <h1 {% ui_attrs "card-title" "" %}>Join Evanescent</h1>
+    <p {% ui_attrs "card-description" "" %}>You’ll need the invite code and email address your invite was made for.</p>
+    <form method="post">
+      {% csrf_token %}
+      <label {% ui_attrs "label" "" %}>
+        Invite code
+        <input {% ui_attrs "input" "" %} name="code"
+               value="{{ code }}"
+               autocomplete="off"
+               maxlength="120"
+               required>
+      </label>
+      <label {% ui_attrs "label" "" %}>
+        Email
+        <input {% ui_attrs "input" "" %} name="email"
+               type="email"
+               autocomplete="email"
+               maxlength="150"
+               required>
+      </label>
+      <label {% ui_attrs "label" "" %}>
+        Username <small>3-32 characters; letters, numbers, dots, hyphens or underscores.</small><input {% ui_attrs "input" "" %} name="username"
+                                                                                                       autocomplete="username"
+                                                                                                       minlength="3"
+                                                                                                       maxlength="32"
+                                                                                                       required>
+      </label>
+      <label {% ui_attrs "label" "" %}>
+        Password <small>At least 12 characters</small><input {% ui_attrs "input" "" %} name="password"
+                                                             type="password"
+                                                             autocomplete="new-password"
+                                                             minlength="12"
+                                                             maxlength="256"
+                                                             required>
+      </label>
+      <p>Your uploads stay private until you share them. Other members can’t see them. The site owner may inspect private uploads; each inspection is logged.</p>
+      <button {% ui_attrs "button" "" %}>Create account</button>
+    </form>
+  </section>
+{% endblock %}

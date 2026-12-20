@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{{ origin }}/</loc></url>
+  {% for post in posts %}<url><loc>{{ origin }}{% url 'blog_article' post.slug %}</loc><lastmod>{{ post.updated_at|date:"c" }}</lastmod></url>
+  {% endfor %}
+</urlset>

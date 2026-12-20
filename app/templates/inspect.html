@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load shadcn %}
+{% block body %}
+  <section {% ui_attrs "card" "panel" %}>
+    <p class="tag">Owner / Media inventory</p>
+    <h1 {% ui_attrs "card-title" "" %}>{{ member.user.email }}</h1>
+    <p>Opening a file or deleting it requires a reason and creates an audit entry.</p>
+    {% for f in files %}
+      <article {% ui_attrs "card" "entry" %}>
+        <strong>Image #{{ f.pk }}</strong><small> {{ f.size|filesizeformat }} · {{ f.created_at }} · {% if f.share_id %}Shared{% else %}Private{% endif %}</small>
+        <form class="actions"
+              method="post"
+              action="{% url 'inspect_file' f.pk %}"
+              target="_blank"
+              rel="noopener">
+          {% csrf_token %}
+          <label {% ui_attrs "label" "" %}>
+            Reason for inspection
+            <input {% ui_attrs "input" "" %} name="reason" maxlength="200" minlength="5" required>
+          </label>
+          <button {% ui_attrs "button-outline" "quiet" %}>Inspect image</button>
+        </form>
+        <details>
+          <summary>Remove image</summary>
+          <form class="actions" method="post" action="{% url 'admin_remove' f.pk %}">
+            {% csrf_token %}
+            <label {% ui_attrs "label" "" %}>
+              Reason for deletion
+              <input {% ui_attrs "input" "" %} name="reason" maxlength="200" minlength="5" required>
+            </label>
+            <label {% ui_attrs "label" "check" %}>
+              <input type="checkbox" name="confirm" value="delete" required>
+              Permanently delete
+            </label>
+            <button {% ui_attrs "button-destructive" "danger" %}>Delete</button>
+          </form>
+        </details>
+      </article>
+    {% empty %}
+      <p>No uploads.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

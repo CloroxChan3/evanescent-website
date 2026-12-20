@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load shadcn static %}
+{% block title %}Bot dashboard / Evanescent{% endblock %}
+{% block meta %}<link rel="stylesheet" href="{% static 'bot.css' %}?v=2">{% endblock %}
+{% block layout %}workspace bot-workspace{% endblock %}
+{% block body %}
+<section class="bot-heading">
+  <div>
+    <h1>Discord bot</h1>
+    <p>Manage the modules for your connected server.</p>
+    <p><a href="{% url 'moderation_cases' %}">Moderation &amp; Cases</a></p>
+  </div>
+  <div class="bot-status"><span class="status-dot {% if online %}online{% endif %}"></span>{% if online %}Config sync active{% else %}Not connected{% endif %}<small>Server {{ guild_id }}</small>{% if last_poll %}<small>Last sync: {{ last_poll|date:"M j, H:i T" }}</small>{% endif %}</div>
+</section>
+<form class="bot-form" method="post">
+  {% csrf_token %}
+  <section {% ui_attrs "card" "panel" %}>
+    <div {% ui_attrs "card-header" "panel-heading" %}>
+      <h2 {% ui_attrs "card-title" "" %}>Modules</h2><p {% ui_attrs "card-description" "" %}>New settings are picked up on the next successful sync.</p>
+    </div>
+    <div class="module-grid">
+      {% for key,label,enabled in modules %}
+      <label {% ui_attrs "label" "module-toggle" %}><span>{{ label }}</span><input type="checkbox" name="module_{{ key }}" {% if enabled %}checked{% endif %}></label>
+      {% endfor %}
+    </div>
+  </section>
+  <section {% ui_attrs "card" "panel" %}>
+    <div {% ui_attrs "card-header" "panel-heading" %}><h2 {% ui_attrs "card-title" "" %}>Channels and roles</h2><p {% ui_attrs "card-description" "" %}>Use Discord developer mode to copy IDs. Self-service and automatic roles must have zero server permissions and no channel permission grants.</p></div>
+    <div class="module-grid">
+      {% for key,label,value in ids %}
+      <div class="form-field"><label {% ui_attrs "label" "" %} for="{{ key }}">{{ label }}</label><input {% ui_attrs "input" "" %} id="{{ key }}" name="{{ key }}" value="{{ value }}" inputmode="numeric" pattern="[0-9]{17,20}" maxlength="20"></div>
+      {% endfor %}
+    </div>
+  </section>
+  <section {% ui_attrs "card" "panel" %}>
+    <div {% ui_attrs "card-header" "panel-heading" %}><h2 {% ui_attrs "card-title" "" %}>Filters and automation</h2></div>
+    <div class="module-grid">
+      {% for key,label,value,maxlen in texts %}
+      <div class="form-field"><label {% ui_attrs "label" "" %} for="{{ key }}">{{ label }}</label><input {% ui_attrs "input" "" %} id="{{ key }}" name="{{ key }}" value="{{ value }}" maxlength="{{ maxlen }}"></div>
+      {% endfor %}
+      <div class="form-field"><label for="rss_feed">RSS source</label><select id="rss_feed" name="rss_feed" {% ui_attrs "input" "" %}><option value="">None</option>{% for url,label in feeds %}<option value="{{ url }}" {% if data.rss_feed == url %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="form-field"><label for="spam_limit">Messages within 8 seconds</label><input {% ui_attrs "input" "" %} id="spam_limit" type="number" name="spam_limit" min="3" max="30" value="{{ data.spam_limit }}"></div>
+      <div class="form-field"><label for="raid_limit">Joins within 30 seconds (alert)</label><input {% ui_attrs "input" "" %} id="raid_limit" type="number" name="raid_limit" min="3" max="30" value="{{ data.raid_limit }}"></div>
+      <label {% ui_attrs "label" "module-toggle" %}>Block common links<input type="checkbox" name="block_links" {% if data.block_links %}checked{% endif %}></label>
+    </div>
+  </section>
+  <p>Message filters require Message Content intent; welcome and role automation require Server Members intent. Translation requires a configured provider.</p>
+  <button {% ui_attrs "button" "" %} type="submit">Save configuration</button>
+  <a href="{% url 'discord_settings' %}">Account linking and blog announcements</a>
+  {% if appeals_enabled %}<a href="{% url 'appeal_inbox' %}">Appeal inbox</a>{% endif %}
+</form>
+{% endblock %}
