@@ -14,11 +14,14 @@ Usage:
       -- python test.py
 """
 
+import os
+import signal
 import subprocess
 import socket
 import time
 import sys
 import argparse
+import tempfile
 
 def is_server_ready(port, timeout=30):
     """Wait for server to be ready by polling the port."""
@@ -30,6 +33,24 @@ def is_server_ready(port, timeout=30):
         except (socket.error, ConnectionRefusedError):
             time.sleep(0.5)
     return False
+
+
+def stop_server(process, timeout=5):
+    """Stop a server and every process it started."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(process.pid, sig)
+        except ProcessLookupError:
+            break
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            process.poll()  # Reap the shell so an empty group disappears
+            try:
+                os.killpg(process.pid, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.05)
+    process.wait()
 
 
 def main():
@@ -66,12 +87,16 @@ def main():
             print(f"Starting server {i+1}/{len(servers)}: {server['cmd']}")
 
             # Use shell=True to support commands with cd and &&
+            log = tempfile.NamedTemporaryFile(prefix='server-', suffix='.log', delete=False)
+            print(f"Server log: {log.name}")
             process = subprocess.Popen(
                 server['cmd'],
                 shell=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,  # Lets cleanup stop the server's child processes too
             )
+            log.close()
             server_processes.append(process)
 
             # Wait for this server to be ready
@@ -92,12 +117,7 @@ def main():
         # Clean up all servers
         print(f"\nStopping {len(server_processes)} server(s)...")
         for i, process in enumerate(server_processes):
-            try:
-                process.terminate()
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+            stop_server(process)
             print(f"Server {i+1} stopped")
         print("All servers stopped")
 

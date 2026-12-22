@@ -14,7 +14,7 @@ Each copy is fixed at the linked version, so it changes only when someone update
 | `performance` | [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills/tree/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/performance) | MIT | None. |
 | `seo` | [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills/tree/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/seo) | MIT | Removed a link to a skill that is not included. |
 | `animation-performance` | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/animation-performance) | MIT | None. |
-| `webapp-testing` | [anthropics/skills](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/webapp-testing) | Apache-2.0 | None. |
+| `webapp-testing` | [anthropics/skills](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/webapp-testing) | Apache-2.0 | Server output goes to a log file, and cleanup stops the whole server, not just its shell. |
 | `django-access-review` | [getsentry/skills](https://github.com/getsentry/skills/tree/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/django-access-review) | Apache-2.0 | Removed the setting that let it run any shell command without asking. |
 | `django-perf-review` | [getsentry/skills](https://github.com/getsentry/skills/tree/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/django-perf-review) | Apache-2.0 | Removed the setting that let it run any shell command without asking. |
 | `find-bugs` | [getsentry/skills](https://github.com/getsentry/skills/tree/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/find-bugs) | Apache-2.0 | Compares against `origin/main` with plain git. |
