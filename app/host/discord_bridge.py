@@ -34,21 +34,32 @@ from .security import MAX_MEMBERS, TOTAL_CAP, claim_cooldown, digest, limit, new
 SNOWFLAKE = re.compile(r"[1-9][0-9]{16,19}")
 SECRET = re.compile(r"[A-Za-z0-9_-]{43}")
 Status = DiscordAnnouncement.Status
+OWNER_ACTIONS = frozenset({"host", "owner-request", "owner-confirm", "channel"})
+SERVICE_SCOPES = ("member", "owner", "publisher", "config", "appeal", "moderation")
 
 
 def discord_id(value):
     return value if isinstance(value, str) and SNOWFLAKE.fullmatch(value) else None
 
 
-def configured():
-    member = settings.DISCORD_MEMBER_KEY
-    publisher = settings.DISCORD_PUBLISHER_KEY
+def service_key(scope):
+    if scope not in SERVICE_SCOPES:
+        raise ValueError("Unknown Discord service scope")
+    return getattr(settings, f"DISCORD_{scope.upper()}_KEY")
+
+
+def scope_configured(scope):
+    key = service_key(scope)
     return bool(
         discord_id(settings.DISCORD_GUILD_ID)
-        and SECRET.fullmatch(member)
-        and SECRET.fullmatch(publisher)
-        and member != publisher
+        and SECRET.fullmatch(key)
+        and all(key != service_key(other) for other in SERVICE_SCOPES if other != scope)
     )
+
+
+def configured():
+    # Owner operations have their own optional scope, independent of linking.
+    return scope_configured("member") and scope_configured("publisher")
 
 
 def error(message, status=400):
@@ -156,11 +167,9 @@ def api_key(scope):
         @wraps(view)
         @require_POST
         def guarded(request, *args, **kwargs):
-            if not configured():
+            if not configured() or not scope_configured(scope):
                 raise Http404
-            key = (
-                settings.DISCORD_MEMBER_KEY if scope == "member" else settings.DISCORD_PUBLISHER_KEY
-            )
+            key = service_key(scope)
             auth = request.headers.get("Authorization", "")
             if not auth.isascii() or not compare_digest(auth, f"Bearer {key}"):
                 return error("Unauthorized.", 401)
@@ -215,16 +224,29 @@ def member_api(request, action):
     identity = data["user_id"]
     if action == "link":
         return redeem_link(identity, data.get("code"))
-    if action in {"host", "owner-request", "owner-confirm", "channel"} and (
-        not settings.DISCORD_OWNER_ID or identity != settings.DISCORD_OWNER_ID
-    ):
-        return error("Owner access required.", 403)
+    if action in OWNER_ACTIONS:
+        return error("Owner service access required.", 403)
+    if action != "storage":
+        raise Http404
     member = linked_member(identity)
     if member is None:
         return error("Link your Media account first.", 404)
-    if action == "storage":
-        return JsonResponse(usage(member))
-    if not member.user.is_staff:
+    return JsonResponse(usage(member))
+
+
+@api_key("owner")
+@limit("discord-owner", 90, 60)
+def owner_api(request, action):
+    if action not in OWNER_ACTIONS:
+        raise Http404
+    data = payload(request)
+    if data is None or not discord_id(data.get("user_id")):
+        return error("Invalid request.")
+    identity = data["user_id"]
+    if not settings.DISCORD_OWNER_ID or identity != settings.DISCORD_OWNER_ID:
+        return error("Owner access required.", 403)
+    member = linked_member(identity)
+    if member is None or not member.user.is_staff:
         return error("Owner access required.", 403)
     if action == "host":
         audit(member, "discord host storage viewed", settings.DISCORD_GUILD_ID)

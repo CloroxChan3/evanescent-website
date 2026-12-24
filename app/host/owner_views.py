@@ -3,6 +3,7 @@
 import re
 
 from django.conf import settings
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,7 +14,14 @@ from .access import protect
 from .media_views import image_file
 from .models import Audit, Invite, Media, Member, UploadKey
 from .owner_accounts import OwnerActionError, change_access, make_invite
-from .quota import legacy_total, member_count, pending_invites, pool_total, shared_total, totals
+from .quota import (
+    account_used,
+    legacy_total,
+    member_count,
+    pending_invites,
+    pool_total,
+    shared_total,
+)
 from .security import (
     MAX_MEMBERS,
     MEMBER_CAP,
@@ -21,6 +29,7 @@ from .security import (
     OWNER_CAP,
     TOTAL_CAP,
 )
+from .vault_cleanup import hide_and_queue
 
 
 def audit(request, event, subject, reason=""):
@@ -30,13 +39,16 @@ def audit(request, event, subject, reason=""):
 @protect(owner=True)
 @require_GET
 def owner(request):
+    """Show the owner dashboard, including a bounded page of audit entries."""
     members = (
         Member.objects.select_related("user")
         .exclude(user__is_staff=True)
         .order_by("user__email")[:250]
     )
     for row in members:
-        row.used = totals(row)
+        row.used = account_used(row)
+    audit_pages = Paginator(Audit.objects.order_by("-created_at", "-pk"), 10)
+    audit_page = audit_pages.get_page(request.GET.get("audit_page"))
     return render(
         request,
         "owner.html",
@@ -52,7 +64,10 @@ def owner(request):
             "member_count": member_count(),
             "max_members": MAX_MEMBERS,
             "pending_count": pending_invites().count(),
-            "audit": Audit.objects.order_by("-created_at")[:30],
+            "audit": audit_page,
+            "audit_page_range": audit_pages.get_elided_page_range(
+                audit_page.number, on_each_side=1, on_ends=1
+            ),
         },
     )
 
@@ -139,9 +154,6 @@ def admin_remove(request, pk):
         return HttpResponse("A reason and explicit confirmation are required.", status=400)
     with transaction.atomic():
         media = get_object_or_404(Media, pk=pk, deleted_at=None)
-        Media.objects.filter(pk=media.pk).update(share_id=None, deleted_at=timezone.now())
+        hide_and_queue(media)
         audit(request, "owner deleted media", media.pk, reason)
-        transaction.on_commit(
-            lambda: (settings.MEDIA_VAULT / media.private_id).unlink(missing_ok=True)
-        )
     return redirect("inventory", pk=media.owner_id)

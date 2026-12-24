@@ -256,3 +256,17 @@ class AppealTests(TestCase):
         self.assertFalse(UnbanJob.objects.exists())
         self.assertRedirects(self.review(owner, path, decision="denied", note=reason), path)
         self.assertFalse(UnbanJob.objects.exists())
+
+    def test_owner_navigation_and_reviewer_scope(self):
+        owner = self.reviewer(OWNER, staff=True)
+        reviewer = self.reviewer(REVIEWER)
+        page = owner.get("/admin/appeals/")
+        self.assertContains(page, 'aria-label="Discord sections"')
+        self.assertContains(page, 'href="/admin/bot/"')
+        self.assertContains(page, 'href="/admin/bot/cases/"')
+        self.assertContains(page, 'href="/admin/appeals/" aria-current="page"')
+        self.assertContains(page, "No pending appeals.")
+        restricted = reviewer.get("/admin/appeals/")
+        self.assertNotContains(restricted, 'aria-label="Discord sections"')
+        self.assertNotContains(restricted, 'href="/admin/bot/"')
+        self.assertNotContains(restricted, 'href="/admin/bot/cases/"')

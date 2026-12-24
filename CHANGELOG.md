@@ -2,6 +2,24 @@
 
 Evanescent started as a page for my clips and socials. It now includes a city-pop player, a screenshot host, and a blog. Entries from before Git come from previews, archives, and release notes.
 
+## December 24, 2026: Media security updates
+
+- Synced the deployed Midone dashboard controls, tabs, audit pagination and divider cleanup, keeping the shadcn cards.
+- Tightened account sign-in and verification email limits.
+- Kept storage accounted for until deleted files are removed.
+- Separated Discord owner and member access.
+- Passed 102 isolated Media and moderation tests, including migration and concurrent-request checks. Verified a paired database/vault restore and production health. Real user sign-in, email delivery and owner commands were not exercised.
+
+## December 22, 2026: Dashboard redesign
+
+- Kept shadcn cards and used Midone controls for the authenticated Media, owner, Blog and Discord panels.
+- Grouped the existing dashboard routes into tabs that highlight the current section. Discord module and link-filter toggles now show their on/off state and still require saving before syncing.
+- Preserved native forms, explicit delete confirmations and existing account permissions. The homepage, public blog and existing uploads are unchanged.
+- Fixed spacing in Discord account and announcement forms, added shared Discord section navigation, and matched the public Blog controls and private editor to the Media dashboard.
+- Standardized account email and embed fields, ShareX setup, invite states, storage meters, confirmation checkboxes, sign-in, registration and recovery forms. Native controls keep the existing validation and permissions.
+- Added audit activity pagination, showing ten records at a time and retaining access to the full history.
+- Removed standalone divider lines across the homepage, Media, and Blog. Kept card and control borders, using spacing between sections and records.
+
 ## December 20, 2026: Interaction polish candidate
 
 - Kept the homepage's Lightning background and gave the clip thumbnail a quick shimmer on hover or Tab. The effect stays inside the rounded image, and the card doesn't shift.

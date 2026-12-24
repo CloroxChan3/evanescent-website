@@ -1,15 +1,12 @@
 """Remove expired, inactive member accounts after the recovery window."""
 
-import re
-
-from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
 from host.models import Audit, Invite, Media, Member, VaultRemoval
-
-VAULT_NAME = re.compile(r"[A-Za-z0-9_-]{1,48}")
+from host.security import prune_expired_attempts
+from host.vault_cleanup import VAULT_NAME, queue_removal, remove_queued_blobs
 
 
 def expired_members(now):
@@ -23,12 +20,13 @@ def purge_member(pk, now):
     if member is None:
         return False
     media = Media.objects.filter(owner=member)
-    blobs = list(media.values_list("private_id", "size"))
-    if any(not VAULT_NAME.fullmatch(name) for name, _ in blobs):
+    # Already-deleted media was queued when hidden (including historical
+    # tombstones via migration). Only live rows need a new removal record.
+    blobs = list(media.filter(deleted_at=None))
+    if any(not VAULT_NAME.fullmatch(blob.private_id) for blob in blobs):
         raise CommandError(f"Member {pk} has an unexpected vault filename. Nothing was purged.")
-    VaultRemoval.objects.bulk_create(
-        [VaultRemoval(private_id=name, size=size) for name, size in blobs]
-    )
+    for blob in blobs:
+        queue_removal(blob)
 
     user = member.user
     media.delete()
@@ -40,23 +38,8 @@ def purge_member(pk, now):
     return True
 
 
-def remove_queued_blobs():
-    failed = 0
-    for blob in VaultRemoval.objects.order_by("pk").iterator():
-        try:
-            # Retry safely if a prior run unlinked the file but did not clear its removal record.
-            if not VAULT_NAME.fullmatch(blob.private_id):
-                raise OSError("Invalid vault filename")
-            (settings.MEDIA_VAULT / blob.private_id).unlink(missing_ok=True)
-        except OSError:
-            failed += 1
-        else:
-            blob.delete()
-    return failed
-
-
 class Command(BaseCommand):
-    help = "List or purge inactive non-owner Media accounts past the 30-day recovery window."
+    help = "List or purge expired non-owner accounts and retry queued vault removals."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -67,8 +50,12 @@ class Command(BaseCommand):
         now = timezone.now()
         ids = list(expired_members(now).order_by("pk").values_list("pk", flat=True))
         if not options["apply"]:
-            self.stdout.write(f"{len(ids)} expired account(s). No changes without --apply.")
+            self.stdout.write(
+                f"{len(ids)} expired account(s); {VaultRemoval.objects.count()} queued vault "
+                "removal(s). No changes without --apply."
+            )
             return
+        prune_expired_attempts()
         count = sum(purge_member(pk, now) for pk in ids)
         failed = remove_queued_blobs()
         self.stdout.write(f"Purged {count} expired account(s).")

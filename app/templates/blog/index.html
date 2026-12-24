@@ -1,5 +1,5 @@
 {% extends 'blog/public_base.html' %}
-{% load shadcn static %}
+{% load midone static %}
 {% block body %}
   <section class="intro">
     <svg class="hero-waves" width="100%" height="100%" viewBox="0 0 900 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -33,9 +33,9 @@
     </div>
     {% if categories %}
     <nav class="categories" aria-label="Categories">
-      <a {% ui_attrs 'badge' '' %} {% if not category %}aria-current="true"{% endif %} href="{% querystring category=None page=None %}">All</a>
+      <a {% ui_attrs 'button-outline' '' %} {% if not category %}aria-current="true"{% endif %} href="{% querystring category=None page=None %}">All</a>
       {% for tag in categories %}
-      <a {% ui_attrs 'badge' '' %} {% if category == tag %}aria-current="true"{% endif %} href="{% querystring category=tag page=None %}">{{ tag }}</a>
+      <a {% ui_attrs 'button-outline' '' %} {% if category == tag %}aria-current="true"{% endif %} href="{% querystring category=tag page=None %}">{{ tag }}</a>
       {% endfor %}
     </nav>
     {% endif %}
@@ -55,9 +55,9 @@
     </div>
     {% if posts.has_other_pages %}
     <nav class="pager" aria-label="Pages">
-      {% if posts.has_previous %}<a href="{% querystring page=posts.previous_page_number %}">Previous</a>{% endif %}
+      {% if posts.has_previous %}<a {% ui_attrs "button-outline" "" %} href="{% querystring page=posts.previous_page_number %}">Previous</a>{% endif %}
       <span>{{ posts.number }} / {{ posts.paginator.num_pages }}</span>
-      {% if posts.has_next %}<a href="{% querystring page=posts.next_page_number %}">Next</a>{% endif %}
+      {% if posts.has_next %}<a {% ui_attrs "button-outline" "" %} href="{% querystring page=posts.next_page_number %}">Next</a>{% endif %}
     </nav>
     {% endif %}
   </section>

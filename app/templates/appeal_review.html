@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% load shadcn %}
+{% load midone %}
 {% block title %}Review Discord appeal / Evanescent{% endblock %}
 {% block body %}
+{% include 'components/discord_navigation.html' %}
 <section {% ui_attrs "card" "panel" %}>
   <p><a {% ui_attrs "button-outline" "admin-link" %} href="{% url 'appeal_inbox' %}">Back to appeal inbox</a></p>
   <h1 {% ui_attrs "card-title" "" %}>Discord appeal{% if appeal.case_id %} · Case #{{ appeal.case.case_number }}{% endif %}</h1>
@@ -17,7 +18,7 @@
       {% if user.is_staff %}
         <form method="post" class="settings-form">
           {% csrf_token %}
-          <label><input type="checkbox" name="confirmed_ban" value="yes" required> I checked this Discord user's current server ban.</label>
+          {% include "components/midone_checkbox.html" with name="confirmed_ban" value="yes" label="I checked this Discord user's current server ban." only %}
           <label for="appeal-issuer">Issuing moderator Discord ID, if known</label>
           <input {% ui_attrs "input" "" %} name="issuer" id="appeal-issuer" inputmode="numeric" maxlength="20">
           <button {% ui_attrs "button" "" %} name="action" value="verify">Record verification</button>
@@ -29,12 +30,12 @@
         {% csrf_token %}
         <label for="appeal-decision">Decision</label>
         <p>Final approval asks the bot to remove this exact ban. If Discord now shows a different ban, it stays in place.</p>
-        <select {% ui_attrs "input" "" %} name="decision" id="appeal-decision"><option value="accepted">Approve and unban</option><option value="denied">Deny</option></select>
+        <span data-midone="native-select" class="relative flex w-full"><select {% ui_attrs "select" "" %} name="decision" id="appeal-decision"><option value="accepted">Approve and unban</option><option value="denied">Deny</option></select>{% include "components/select_chevron.html" %}</span>
         <label for="appeal-reason">Reason (visible to the applicant if finalized)</label>
-        <textarea {% ui_attrs "input" "" %} name="reason" id="appeal-reason" minlength="10" maxlength="800" rows="4" required></textarea>
+        <textarea {% ui_attrs "textarea" "" %} name="reason" id="appeal-reason" minlength="10" maxlength="800" rows="4" required></textarea>
         {% if can_attest %}
           <label for="appeal-fallback">If reviewing alone, explain why independent review is unavailable (private)</label>
-          <textarea {% ui_attrs "input" "" %} name="fallback_note" id="appeal-fallback" maxlength="400" rows="3"></textarea>
+          <textarea {% ui_attrs "textarea" "" %} name="fallback_note" id="appeal-fallback" maxlength="400" rows="3"></textarea>
         {% endif %}
         <button {% ui_attrs "button" "" %} name="action" value="review">Record review</button>
       </form>

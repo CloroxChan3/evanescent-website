@@ -63,7 +63,6 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid var(--border);
 }
 .blog-header .brand {
   display: inline-flex;
@@ -249,8 +248,6 @@ p {
   margin-bottom: 26px;
 }
 .reader header {
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 25px;
   margin-bottom: 30px;
 }
 .reader h1 {
@@ -278,7 +275,6 @@ p {
 .blog-footer {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid var(--border);
   padding: 20px 0;
   gap: 16px;
 }
@@ -345,4 +341,51 @@ p {
   .swell {
     animation: none;
   }
+}
+
+/* Midone controls use the Media palette; article cards remain shadcn. */
+body.blog {
+  --color-background: #0b111e;
+  --color-card: #141c2b;
+  --color-foreground: #eef0f5;
+  --color-primary: #80b7fb;
+  --color-primary-foreground: #101b2b;
+}
+.blog [data-midone="button"] {
+  min-height: 44px;
+  height: auto;
+  padding: 8px 12px;
+  white-space: normal;
+  text-decoration: none;
+  color: var(--foreground);
+}
+.blog [data-midone="input"] { min-height: 44px; font-size: 16px; padding: 8px 12px; }
+.blog .categories a[aria-current] { background: var(--color-primary); color: var(--color-primary-foreground); }
+.blog .reader .back { display: inline-flex; align-items: center; }
+.blog .post-card { transition: border-color 160ms ease-out, background-color 160ms ease-out; }
+.blog .post-card:focus-within { border-color: var(--ring); }
+@media (hover: hover) and (pointer: fine) {
+  .blog .post-card:hover { border-color: var(--ring); }
+}
+@media (max-width: 600px) {
+  .blog-header nav { gap: 8px; justify-content: space-between; }
+  .blog-header nav a { padding: 0 8px; }
+  .intro-content { min-width: 0; }
+  .intro .avatar { width: clamp(88px, 27vw, 112px); }
+  .blog .categories a { overflow-wrap: anywhere; }
+  .blog .pager { gap: 8px; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blog .post-card, .blog [data-midone="button"] { transition: none; }
+}
+
+.blog .post-card, .blog .empty { border: 1px solid var(--border); background: var(--card); }
+.blog button[data-midone="button"] { border: 1px solid transparent; }
+.blog .blog-tabs { min-height: 46px; height: auto; border: 1px solid var(--border); padding: 4px; }
+.blog .blog-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; text-decoration: none; }
+.blog .blog-tabs a[aria-current="page"] { background: #263448; color: var(--foreground); }
+.blog .blog-tabs a:focus-visible { outline-offset: -2px; }
+@media (max-width: 600px) {
+  .blog .blog-tabs { width: 100%; }
+  .blog .blog-tabs a { flex: 1 1 0; }
 }

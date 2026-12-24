@@ -18,8 +18,8 @@ def legacy_total():
     return StoragePolicy.objects.values_list("legacy_bytes", flat=True).first() or 0
 
 
-def pending_purge_bytes():
-    return VaultRemoval.objects.aggregate(n=Sum("size"))["n"] or 0
+def pending_purge_bytes(**filters):
+    return VaultRemoval.objects.filter(**filters).aggregate(n=Sum("size"))["n"] or 0
 
 
 def pool_total(staff=False):
@@ -29,7 +29,7 @@ def pool_total(staff=False):
         ]
         or 0
     )
-    return live if staff else live + pending_purge_bytes()
+    return live + pending_purge_bytes(owner_pool=staff)
 
 
 def shared_total():
@@ -46,7 +46,11 @@ def pending_invites():
 
 def account_used(member):
     # Pre-account uploads are charged to the owner, not the member pool.
-    return totals(member) + (legacy_total() if member.user.is_staff else 0)
+    return (
+        totals(member)
+        + pending_purge_bytes(owner=member)
+        + (legacy_total() if member.user.is_staff else 0)
+    )
 
 
 def account_cap(member):

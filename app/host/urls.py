@@ -36,6 +36,7 @@ urlpatterns = [
     ),
     path("settings/discord/", discord.web_settings, name="discord_settings"),
     path("api/discord/v1/member/<slug:action>/", discord.member_api),
+    path("api/discord/v1/owner/<slug:action>/", discord.owner_api),
     path("api/discord/v1/publisher/<slug:action>/", discord.publisher_api),
     path("settings/", prefs.account_settings, name="account_settings"),
     path(

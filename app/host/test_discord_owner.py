@@ -11,12 +11,13 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from .models import DiscordAccount, DiscordOwnerApproval, Invite, Media, Member, UploadKey
-from .test_discord_bridge import GUILD, MEMBER_KEY, OWNER, PUBLISHER_KEY, USER
+from .test_discord_bridge import GUILD, MEMBER_KEY, OWNER, OWNER_KEY, PUBLISHER_KEY, USER
 
 
 @override_settings(
     DISCORD_GUILD_ID=GUILD,
     DISCORD_OWNER_ID=OWNER,
+    DISCORD_OWNER_KEY=OWNER_KEY,
     DISCORD_MEMBER_KEY=MEMBER_KEY,
     DISCORD_PUBLISHER_KEY=PUBLISHER_KEY,
     DEFAULT_FROM_EMAIL="no-reply@evanescent.cool",
@@ -32,11 +33,13 @@ class DiscordOwnerTests(TestCase):
         DiscordAccount.objects.create(member=self.target, discord_id=USER)
 
     def rpc(self, action, user_id=OWNER, **data):
+        scope = "member" if action == "storage" else "owner"
+        key = MEMBER_KEY if scope == "member" else OWNER_KEY
         return self.client.post(
-            f"/api/discord/v1/member/{action}/",
+            f"/api/discord/v1/{scope}/{action}/",
             {"guild_id": GUILD, "user_id": user_id, **data},
             content_type="application/json",
-            HTTP_AUTHORIZATION=f"Bearer {MEMBER_KEY}",
+            HTTP_AUTHORIZATION=f"Bearer {key}",
         )
 
     def request_code(self, action, **data):

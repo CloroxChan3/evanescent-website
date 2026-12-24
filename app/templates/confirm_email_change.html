@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load shadcn %}
+{% load midone %}
 {% block title %}Confirm email change / Evanescent Media{% endblock %}
 {% block body %}
   <section {% ui_attrs "card" "panel narrow" %}>
@@ -9,6 +9,6 @@
       {% csrf_token %}
       <button {% ui_attrs "button" "" %}>Confirm new email</button>
     </form>
-    <a href="{% url 'account_settings' %}">Back to settings</a>
+    <a {% ui_attrs "button-outline" "return-link" %} href="{% url 'account_settings' %}">Back to settings</a>
   </section>
 {% endblock %}

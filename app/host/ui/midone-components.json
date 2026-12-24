@@ -1,0 +1,98 @@
+{
+  "button": {
+    "data-slot": "button",
+    "data-variant": "default",
+    "data-size": "default",
+    "data-midone": "button",
+    "class": "relative isolate inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium cursor-pointer transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:stroke-2 before:absolute before:-z-1 before:rounded-[inherit] h-9 px-3.5 text-sm shadow-raised before:inset-0 before:bg-linear-to-b active:translate-y-px active:shadow-pressed active:before:opacity-0 bg-primary text-primary-foreground before:from-white/8 before:to-white/8 hover:before:from-white/14 hover:before:to-white/14 dark:before:from-white/12 dark:before:to-transparent dark:hover:before:from-white/20 dark:hover:before:to-transparent"
+  },
+  "button-outline": {
+    "data-slot": "button",
+    "data-variant": "outline",
+    "data-size": "default",
+    "data-midone": "button",
+    "class": "relative isolate inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium cursor-pointer transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:stroke-2 before:absolute before:-z-1 before:rounded-[inherit] h-9 px-3.5 text-sm shadow-control bg-card before:inset-0 before:border text-foreground before:border-input hover:before:bg-accent"
+  },
+  "button-destructive": {
+    "data-slot": "button",
+    "data-variant": "destructive",
+    "data-size": "default",
+    "data-midone": "button",
+    "class": "relative isolate inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium cursor-pointer transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:stroke-2 before:absolute before:-z-1 before:rounded-[inherit] h-9 px-3.5 text-sm shadow-raised before:inset-0 before:bg-linear-to-b active:translate-y-px active:shadow-pressed active:before:opacity-0 bg-danger text-danger-foreground before:from-white/8 before:to-white/8 hover:before:from-white/14 hover:before:to-white/14 dark:before:from-white/12 dark:before:to-transparent dark:hover:before:from-white/20 dark:hover:before:to-transparent"
+  },
+  "input": {
+    "data-slot": "input",
+    "data-midone": "input",
+    "class": "flex w-full min-w-0 rounded-control border border-input bg-card px-3 shadow-control transition-shadow outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring aria-invalid:border-danger aria-invalid:ring-danger/20 disabled:cursor-not-allowed disabled:opacity-50 file:me-3 file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground h-10 text-base"
+  },
+  "textarea": {
+    "data-slot": "input",
+    "data-midone": "textarea",
+    "class": "flex w-full min-w-0 rounded-control border border-input bg-card px-3 shadow-control transition-shadow outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring aria-invalid:border-danger aria-invalid:ring-danger/20 disabled:cursor-not-allowed disabled:opacity-50 field-sizing-content py-2 min-h-16 text-sm"
+  },
+  "label": {
+    "data-slot": "label",
+    "data-midone": "field-label",
+    "class": "font-medium",
+    "data-part": "label"
+  },
+  "badge": {
+    "data-slot": "badge",
+    "data-variant": "outline",
+    "data-midone": "badge",
+    "class": "relative isolate inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-item px-2 py-0.5 text-xs font-medium [&_svg]:size-3.5 [&_svg]:shrink-0 before:absolute before:-z-1 before:rounded-[inherit] shadow-none before:inset-0 bg-muted text-foreground"
+  },
+  "alert": {
+    "data-slot": "alert",
+    "role": "alert",
+    "data-midone": "alert",
+    "class": "relative isolate grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1 rounded-box px-5 py-4 has-[>[data-part=close]]:pe-14 before:absolute before:-z-1 before:rounded-[inherit] shadow-control bg-card before:inset-0 before:border [&>[data-part=title]]:text-[color-mix(in_oklab,currentColor_70%,var(--color-foreground))] text-danger before:border-danger/30 before:bg-danger/10 dark:before:bg-danger/6 dark:before:border-danger/20"
+  },
+  "select": {
+    "data-slot": "input",
+    "data-midone": "native-select-control",
+    "class": "flex w-full min-w-0 rounded-control border border-input bg-card shadow-control transition-shadow outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring aria-invalid:border-danger aria-invalid:ring-danger/20 disabled:cursor-not-allowed disabled:opacity-50 file:me-3 file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground appearance-none cursor-pointer ps-3 pe-9 h-9 text-sm"
+  },
+  "tabs-list": {
+    "data-midone-part": "list",
+    "class": "relative isolate flex h-9 w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-control bg-muted/60 p-[3px]"
+  },
+  "tabs-trigger": {
+    "data-midone-part": "trigger",
+    "class": "relative h-full shrink-0 cursor-pointer rounded-item px-3 text-sm whitespace-nowrap font-medium text-muted-foreground outline-none hover:text-foreground data-selected:text-foreground data-focus-visible:ring-3 data-focus-visible:ring-ring data-disabled:cursor-not-allowed data-disabled:opacity-50"
+  },
+  "field": {
+    "data-midone": "field",
+    "class": "flex w-full flex-col gap-2 data-invalid:[&_[data-part=label]]:text-danger"
+  },
+  "progress": {
+    "data-midone": "progress",
+    "data-midone-part": "track",
+    "class": "h-1.5 w-full overflow-hidden rounded-full bg-foreground/10"
+  },
+  "checkbox": {
+    "data-midone": "checkbox",
+    "class": "inline-flex items-center gap-3 cursor-pointer data-disabled:cursor-not-allowed data-disabled:opacity-50"
+  },
+  "checkbox-control": {
+    "data-midone-part": "control",
+    "class": "relative flex shrink-0 items-center justify-center border border-input bg-card shadow-control transition data-focus-visible:ring-3 data-focus-visible:ring-ring size-4 rounded-[calc(var(--radius-item)-2px)] data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground"
+  },
+  "checkbox-indicator": {
+    "data-midone-part": "indicator",
+    "class": "flex size-3 [&>svg]:size-3 [&>svg]:stroke-3"
+  },
+  "pagination": {
+    "data-midone": "pagination",
+    "class": "flex flex-wrap items-center gap-1"
+  },
+  "pagination-item": {
+    "class": "inline-flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-control px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring hover:bg-accent data-selected:border data-selected:border-border data-selected:bg-card data-selected:font-medium data-selected:shadow-control"
+  },
+  "pagination-step": {
+    "class": "inline-flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-control px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring hover:bg-accent gap-1 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:bg-transparent [&>svg]:size-4"
+  },
+  "pagination-ellipsis": {
+    "class": "inline-flex h-9 min-w-9 items-center justify-center text-sm text-muted-foreground"
+  }
+}

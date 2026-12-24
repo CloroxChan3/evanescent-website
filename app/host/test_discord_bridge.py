@@ -15,11 +15,12 @@ OTHER_CHANNEL = "123456789012345675"
 MESSAGE = "123456789012345676"
 MEMBER_KEY = "a" * 43
 PUBLISHER_KEY = "b" * 43
+OWNER_KEY = "o" * 43
 
 
 @override_settings(
     DISCORD_GUILD_ID=GUILD, DISCORD_MEMBER_KEY=MEMBER_KEY, DISCORD_PUBLISHER_KEY=PUBLISHER_KEY,
-    DISCORD_OWNER_ID=OWNER
+    DISCORD_OWNER_ID=OWNER, DISCORD_OWNER_KEY=OWNER_KEY
 )
 class DiscordBridgeTests(TestCase):
     def setUp(self):
@@ -39,19 +40,19 @@ class DiscordBridgeTests(TestCase):
         session["owner_mfa"] = mfa
         session.save()
 
-    def api(self, action, *, publisher=False, key=None, host="testserver", **data):
-        scope = "publisher" if publisher else "member"
+    def api(self, action, *, publisher=False, owner=False, key=None, host="testserver", **data):
+        scope = "publisher" if publisher else "owner" if owner else "member"
         return self.client.post(
             f"/api/discord/v1/{scope}/{action}/",
             {"guild_id": GUILD, "user_id": USER, **data},
             content_type="application/json",
             HTTP_HOST=host,
-            HTTP_AUTHORIZATION=f"Bearer {key or (PUBLISHER_KEY if publisher else MEMBER_KEY)}",
+            HTTP_AUTHORIZATION=f"Bearer {key or (PUBLISHER_KEY if publisher else OWNER_KEY if owner else MEMBER_KEY)}",
         )
 
     def set_channel(self, channel=CHANNEL):
         DiscordAccount.objects.get_or_create(member=self.owner, discord_id=OWNER)
-        response = self.api("channel", user_id=OWNER, channel_id=channel)
+        response = self.api("channel", owner=True, user_id=OWNER, channel_id=channel)
         self.assertEqual(response.status_code, 200, response.content)
 
     def post(self, slug, published_at=None):
@@ -98,7 +99,7 @@ class DiscordBridgeTests(TestCase):
         self.assertEqual(response["Cache-Control"], "no-store")
         self.assertEqual(self.api("host").status_code, 403)
         self.set_channel()
-        self.assertEqual(self.api("host", user_id=OWNER).json()["used_bytes"], 6800)
+        self.assertEqual(self.api("host", owner=True, user_id=OWNER).json()["used_bytes"], 6800)
         self.alice.user.is_active = False
         self.alice.user.save()
         self.assertEqual(self.api("storage").status_code, 404)
@@ -218,3 +219,15 @@ class DiscordBridgeTests(TestCase):
         result = self.web.post("/settings/discord/", {"action": "channel", "channel_id": "bad"})
         self.assertContains(result, 'role="alert"', status_code=400)
         self.assertContains(result, 'value="bad"', status_code=400)
+
+    def test_discord_settings_navigation_is_owner_only(self):
+        self.login(self.owner, mfa=True)
+        page = self.web.get("/settings/discord/")
+        self.assertContains(page, 'aria-label="Discord sections"')
+        self.assertContains(page, 'href="/admin/bot/cases/"')
+        self.assertContains(page, 'href="/settings/discord/" aria-current="page"')
+        self.assertContains(page, 'class="discord-history"')
+        self.login(self.alice)
+        page = self.web.get("/settings/discord/")
+        self.assertNotContains(page, 'aria-label="Discord sections"')
+        self.assertNotContains(page, "Blog announcements")

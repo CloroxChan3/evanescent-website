@@ -1,0 +1,25 @@
+{% load midone %}
+{# Server-render Midone's pagination classes so page links work without JavaScript. #}
+<nav {% ui_attrs "pagination" "audit-pagination" %} aria-label="Audit activity pages"
+     data-count="{{ audit.paginator.count }}" data-page-size="{{ audit.paginator.per_page }}"
+     data-default-page="{{ audit.number }}">
+  {% if audit.has_previous %}
+    <a {% ui_attrs "pagination-step" "" %} href="{% querystring audit_page=audit.previous_page_number %}#audit-activity" aria-label="Previous audit page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a>
+  {% else %}
+    <span {% ui_attrs "pagination-step" "" %} aria-disabled="true" data-disabled aria-label="Previous audit page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></span>
+  {% endif %}
+  {% for page in audit_page_range %}
+    {% if page == audit.paginator.ELLIPSIS %}
+      <span {% ui_attrs "pagination-ellipsis" "audit-page-ellipsis" %} aria-hidden="true">{{ page }}</span>
+    {% elif page == audit.number %}
+      <span {% ui_attrs "pagination-item" "" %} aria-current="page" data-selected>{{ page }}</span>
+    {% else %}
+      <a {% if page == 1 or page == audit.paginator.num_pages %}{% ui_attrs "pagination-item" "" %}{% else %}{% ui_attrs "pagination-item" "audit-page-neighbor" %}{% endif %} href="{% querystring audit_page=page %}#audit-activity" aria-label="Audit page {{ page }}">{{ page }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if audit.has_next %}
+    <a {% ui_attrs "pagination-step" "" %} href="{% querystring audit_page=audit.next_page_number %}#audit-activity" aria-label="Next audit page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+  {% else %}
+    <span {% ui_attrs "pagination-step" "" %} aria-disabled="true" data-disabled aria-label="Next audit page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+  {% endif %}
+</nav>

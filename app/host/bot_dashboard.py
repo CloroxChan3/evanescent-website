@@ -11,7 +11,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from .access import protect
 from .bot_configuration import CHANNELS, MODULES, RSS_FEEDS, TEXT, defaults, validate
-from .discord_bridge import SECRET, configured, payload
+from .discord_bridge import configured, payload, scope_configured
 from .models import Audit, DiscordBotConfiguration
 
 LABELS = {
@@ -32,10 +32,7 @@ LABELS = {
 
 
 def available():
-    key = settings.DISCORD_CONFIG_KEY
-    return bool(configured() and SECRET.fullmatch(key) and key not in {
-        settings.DISCORD_MEMBER_KEY, settings.DISCORD_PUBLISHER_KEY
-    })
+    return configured() and scope_configured("config")
 
 
 def get_config():

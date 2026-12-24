@@ -1,0 +1,236 @@
+/* Midone UI tokens: the only CSS the components need. Every component is Tailwind
+   utilities that read these, so a change here shows everywhere.
+
+   Import it after Tailwind:
+     @import "tailwindcss";
+     @import "./midone.css";
+
+   Colors      bg-primary text-primary-foreground (also secondary, success, danger,
+               pending, warning), bg-background (the page), bg-card, bg-popover,
+               text-foreground, text-muted-foreground, bg-muted, bg-accent (hover),
+               border-border, border-input, ring-ring, bg-overlay. Illustrations: art-bun,
+               art-yellow, art-orange, art-brown, art-coffee, art-red, art-pink, art-green,
+               art-cream, art-blue (each with -line), art-ink.
+   Corners     rounded-item (inside a popup), rounded-control (buttons, fields),
+               rounded-box (cards, popups). All three follow --radius.
+   Shadows     shadow-control, shadow-box, shadow-popup; shadow-raised and shadow-pressed
+               for filled buttons.
+   Themes      data-theme="midnight" | "sky" | "cyan" | "indigo" | "graphite" on <html>.
+   Dark mode   the dark class on <html>. */
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+
+  /* One number for every corner. */
+  --radius: 0.625rem;
+  --radius-item: calc(var(--radius) * 0.7);
+  --radius-control: var(--radius);
+  --radius-box: calc(var(--radius) * 1.5);
+
+  /* Three heights. */
+  --shadow-control: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-box: 0 1px 2px 0 rgb(0 0 0 / 0.03), 0 4px 12px -2px rgb(0 0 0 / 0.05);
+  --shadow-popup: 0 4px 8px -4px rgb(0 0 0 / 0.06), 0 16px 32px -8px rgb(0 0 0 / 0.16);
+  /* A filled button: light on the top edge, a darker rim inside the box (outside it, the button
+     would look 2px bigger than an outline one); and pressed. Dark mode has its own, below. */
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(0 0 0 / 0.16), 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-pressed: inset 0 1px 2px rgb(0 0 0 / 0.22), inset 0 0 0 1px rgb(0 0 0 / 0.16);
+
+  --color-primary: var(--color-blue-900);
+  --color-primary-foreground: var(--color-blue-50);
+  /* The status colors are one family: the same lightness and a moderate chroma, so none shouts
+     over the others, and each is dark enough for white text on it and for text in its color on
+     the page. */
+  --color-secondary: oklch(0.48 0.03 262);
+  --color-secondary-foreground: white;
+  --color-success: oklch(0.54 0.12 160);
+  --color-success-foreground: white;
+  --color-danger: oklch(0.55 0.18 25);
+  --color-danger-foreground: white;
+  --color-pending: oklch(0.58 0.15 48);
+  --color-pending-foreground: white;
+  --color-warning: oklch(0.6 0.12 75);
+  --color-warning-foreground: white;
+
+  --color-background: var(--color-slate-50);
+  --color-foreground: var(--color-slate-700);
+  --color-card: white;
+  --color-popover: white;
+  --color-overlay: rgb(15 23 42 / 0.5);
+}
+
+/* The quiet colors, each made from the text color, so they follow light, dark and any
+   theme by themselves. Inline, so a .dark section inside a light page gets its own. */
+@theme inline {
+  --color-muted: color-mix(in oklab, var(--color-foreground) 8%, transparent);
+  --color-muted-foreground: color-mix(in oklab, var(--color-foreground) 65%, transparent);
+  --color-accent: color-mix(in oklab, var(--color-foreground) 5%, transparent);
+  --color-border: color-mix(in oklab, var(--color-foreground) 12%, transparent);
+  --color-input: color-mix(in oklab, var(--color-foreground) 18%, transparent);
+  --color-ring: color-mix(in oklab, var(--color-foreground) 18%, transparent);
+
+}
+
+.dark {
+  /* Raised with a shade along the bottom too; its outer rim vanishes on the dark page. */
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.14);
+  --shadow-pressed: inset 0 1px 2px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.1);
+  --color-primary: #4874f6;
+  --color-secondary: #acb7c9;
+  --color-secondary-foreground: var(--color-slate-900);
+  /* Calmer than the light ones' bright counterparts: they sit on a dark page. */
+  --color-success: oklch(0.68 0.12 160);
+  --color-success-foreground: oklch(0.2 0.04 160);
+  --color-danger: oklch(0.66 0.16 25);
+  --color-danger-foreground: oklch(0.2 0.05 25);
+  --color-pending: oklch(0.7 0.14 50);
+  --color-pending-foreground: oklch(0.22 0.05 50);
+  --color-warning: oklch(0.78 0.12 80);
+  --color-warning-foreground: var(--color-yellow-950);
+
+  --color-background: #0b0e14;
+  --color-foreground: var(--color-slate-200);
+  --color-card: #11151d;
+  --color-popover: #161b25;
+  /* The dark page color, not black: popups are slate blue, and a black veil under them
+     read as a different tone from everything else in dark mode. */
+  --color-overlay: rgb(11 14 20 / 0.72);
+}
+
+/* The template's color themes: each changes the primary, in light and in dark.
+   "default" is what you get without one; set it to undo a theme further up. */
+[data-theme="default"] { --color-primary: var(--color-blue-900); }
+[data-theme="midnight"] { --color-primary: var(--color-blue-950); }
+[data-theme="sky"] { --color-primary: var(--color-sky-800); }
+[data-theme="cyan"] { --color-primary: var(--color-cyan-800); }
+[data-theme="indigo"] { --color-primary: var(--color-indigo-900); }
+[data-theme="graphite"] { --color-primary: var(--color-gray-900); --color-primary-foreground: var(--color-gray-50); }
+:is(.dark[data-theme="default"], .dark [data-theme="default"], [data-theme="default"] .dark) { --color-primary: #4874f6; }
+:is(.dark[data-theme="midnight"], .dark [data-theme="midnight"], [data-theme="midnight"] .dark) { --color-primary: var(--color-blue-600); }
+:is(.dark[data-theme="sky"], .dark [data-theme="sky"], [data-theme="sky"] .dark) { --color-primary: var(--color-sky-600); }
+:is(.dark[data-theme="cyan"], .dark [data-theme="cyan"], [data-theme="cyan"] .dark) { --color-primary: var(--color-cyan-600); }
+:is(.dark[data-theme="indigo"], .dark [data-theme="indigo"], [data-theme="indigo"] .dark) { --color-primary: var(--color-indigo-500); }
+:is(.dark[data-theme="graphite"], .dark [data-theme="graphite"], [data-theme="graphite"] .dark) { --color-primary: var(--color-gray-200); --color-primary-foreground: var(--color-gray-900); }
+
+@layer base {
+  body {
+    font-family: var(--font-display);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Illustration colors: lively food hues of their own, apart from the UI's quiet status
+   colors, for the Illustration component. Each has a line a step darker in light mode (mixed with
+   a warm ink) and a step lighter in dark mode. */
+:root {
+  --art-bun: oklch(0.8 0.12 70);
+  --art-yellow: oklch(0.88 0.15 95);
+  --art-orange: oklch(0.74 0.16 55);
+  --art-brown: oklch(0.6 0.1 50);
+  --art-coffee: oklch(0.47 0.07 50);
+  --art-red: oklch(0.65 0.19 28);
+  --art-pink: oklch(0.83 0.1 5);
+  --art-green: oklch(0.76 0.16 138);
+  --art-cream: oklch(0.97 0.02 85);
+  --art-blue: oklch(0.85 0.07 230);
+  --art-ink: oklch(0.3 0.05 50);
+}
+.dark {
+  --art-bun: oklch(0.72 0.11 70);
+  --art-yellow: oklch(0.8 0.14 95);
+  --art-orange: oklch(0.68 0.15 55);
+  --art-brown: oklch(0.55 0.09 50);
+  --art-coffee: oklch(0.44 0.06 50);
+  --art-red: oklch(0.6 0.17 28);
+  --art-pink: oklch(0.74 0.1 5);
+  --art-green: oklch(0.68 0.14 138);
+  --art-cream: oklch(0.88 0.02 85);
+  --art-blue: oklch(0.72 0.07 230);
+  --art-ink: oklch(0.2 0.03 50);
+}
+@theme inline {
+  --color-art-bun: var(--art-bun);
+  --color-art-yellow: var(--art-yellow);
+  --color-art-orange: var(--art-orange);
+  --color-art-brown: var(--art-brown);
+  --color-art-coffee: var(--art-coffee);
+  --color-art-red: var(--art-red);
+  --color-art-pink: var(--art-pink);
+  --color-art-green: var(--art-green);
+  --color-art-cream: var(--art-cream);
+  --color-art-blue: var(--art-blue);
+  --color-art-ink: var(--art-ink);
+  --color-art-bun-line: color-mix(in oklab, var(--art-bun) 45%, var(--art-ink));
+  --color-art-yellow-line: color-mix(in oklab, var(--art-yellow) 45%, var(--art-ink));
+  --color-art-orange-line: color-mix(in oklab, var(--art-orange) 45%, var(--art-ink));
+  --color-art-brown-line: color-mix(in oklab, var(--art-brown) 45%, var(--art-ink));
+  --color-art-coffee-line: color-mix(in oklab, var(--art-coffee) 55%, var(--art-ink));
+  --color-art-red-line: color-mix(in oklab, var(--art-red) 50%, var(--art-ink));
+  --color-art-pink-line: color-mix(in oklab, var(--art-pink) 45%, var(--art-ink));
+  --color-art-green-line: color-mix(in oklab, var(--art-green) 45%, var(--art-ink));
+  --color-art-cream-line: color-mix(in oklab, var(--art-cream) 50%, var(--art-ink));
+  --color-art-blue-line: color-mix(in oklab, var(--art-blue) 45%, var(--art-ink));
+}
+
+/* A raised Box: cards stacked behind it, like a deck. Each card behind is the whole card
+   shape (round corners all round), narrower and a shade dimmer, cut so only the part
+   below the Box shows; that part is darker at the top, where the Box's shadow falls.
+   box-stack is one card behind, box-stack-2 two. */
+/* The cards behind: in light both the same, halfway from the card to the page, so the
+   shadow each casts on the next reads the same; in dark a shade lighter each. */
+:root {
+  --box-stack-1: color-mix(in oklab, var(--color-card) 50%, var(--color-background));
+  --box-stack-2: var(--box-stack-1);
+  --box-stack-shade: color-mix(in oklab, var(--color-foreground) 4%, transparent);
+}
+.dark {
+  --box-stack-1: color-mix(in oklab, var(--color-card) 97%, var(--color-foreground));
+  --box-stack-2: color-mix(in oklab, var(--color-card) 95%, var(--color-foreground));
+  --box-stack-shade: color-mix(in oklab, var(--color-foreground) 7%, transparent);
+}
+@utility box-stack {
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    /* From the padding box: 1px more down clears the Box's own bottom border. */
+    inset: 12px 12px -11px;
+    z-index: -1;
+    pointer-events: none;
+    border: 1px solid var(--color-border);
+    border-radius: inherit;
+    background:
+      linear-gradient(var(--box-stack-shade), transparent) bottom / 100% 10px no-repeat,
+      var(--box-stack-1);
+    /* No shadow of its own: what would fall on the card behind makes the two strips
+       differ. Both carry the same shade at the top instead. */
+    box-shadow: none;
+    clip-path: inset(calc(100% - 10px) -24px -24px -24px);
+  }
+}
+@utility box-stack-2 {
+  @apply box-stack;
+  &::after {
+    content: "";
+    position: absolute;
+    /* The same 10px strip as the card in front, so both show the same curve; a shade
+       dimmer again, and a lighter shadow, so the deck ends softly. */
+    inset: 24px 24px -21px;
+    z-index: -2;
+    pointer-events: none;
+    border: 1px solid var(--color-border);
+    border-radius: inherit;
+    background:
+      linear-gradient(var(--box-stack-shade), transparent) bottom / 100% 10px no-repeat,
+      var(--box-stack-2);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    clip-path: inset(calc(100% - 10px) -24px -24px -24px);
+  }
+}

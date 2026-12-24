@@ -12,7 +12,7 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .discord_bridge import SECRET, discord_id, error, payload
+from .discord_bridge import SECRET, discord_id, error, payload, scope_configured
 from .models import DiscordAppealNotice, DiscordBanCase
 from .security import digest, limit, new_secret
 
@@ -20,17 +20,7 @@ State = DiscordAppealNotice.State
 
 
 def configured():
-    key = settings.DISCORD_APPEAL_KEY
-    return bool(
-        discord_id(settings.DISCORD_GUILD_ID)
-        and SECRET.fullmatch(key)
-        and key
-        not in {
-            settings.DISCORD_CONFIG_KEY,
-            settings.DISCORD_MEMBER_KEY,
-            settings.DISCORD_PUBLISHER_KEY,
-        }
-    )
+    return scope_configured("appeal")
 
 
 @csrf_exempt

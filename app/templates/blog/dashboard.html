@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
-{% load shadcn static %}
+{% load midone static %}
 {% block title %}Blog admin / Evanescent Media{% endblock %}
-{% block meta %}<link rel="stylesheet" href="{% static 'blog/admin.css' %}">{% endblock %}
+{% block meta %}<link rel="stylesheet" href="{% static 'blog/admin.css' %}?v=2">{% endblock %}
 {% block body %}
   <section {% ui_attrs 'card' 'panel blog-admin' %}>
     <div class="blog-admin-heading">
@@ -17,13 +17,13 @@
         <a {% ui_attrs 'button-outline' '' %} href="{% url 'blog_edit' post.pk %}">Edit</a>
       </div>
     {% empty %}
-      <p>No posts yet. Create your first post to get started.</p>
+      <div class="empty-state compact"><h2>No posts yet</h2><p>Write your first post with New post above.</p></div>
     {% endfor %}
     {% if posts.has_other_pages %}
-    <nav aria-label="Pages">
-      {% if posts.has_previous %}<a href="{% querystring page=posts.previous_page_number %}">Previous</a>{% endif %}
+    <nav class="blog-admin-actions" aria-label="Pages">
+      {% if posts.has_previous %}<a {% ui_attrs "button-outline" "" %} href="{% querystring page=posts.previous_page_number %}">Previous</a>{% endif %}
       <span>{{ posts.number }} / {{ posts.paginator.num_pages }}</span>
-      {% if posts.has_next %}<a href="{% querystring page=posts.next_page_number %}">Next</a>{% endif %}
+      {% if posts.has_next %}<a {% ui_attrs "button-outline" "" %} href="{% querystring page=posts.next_page_number %}">Next</a>{% endif %}
     </nav>
     {% endif %}
   </section>

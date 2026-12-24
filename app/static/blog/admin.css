@@ -10,3 +10,14 @@
 .blog-field textarea { min-height: 80px; height: auto; resize: vertical; line-height: 1.65; padding: 12px; }
 .blog-field textarea[name="body"] { min-height: 300px; }
 .blog-field .errorlist { color: #fda4af; margin: 0; padding-left: 18px; }
+
+.blog-admin .blog-field [data-midone="input"],
+.blog-admin .blog-field [data-midone="textarea"] { margin: 0; }
+.blog-admin .blog-back { justify-self: start; }
+.blog-record > div { min-width: 0; }
+.blog-record small { display: block; }
+@media (max-width: 640px) {
+  .blog-admin-heading > div { width: 100%; min-width: 0; }
+  .blog-admin-actions > [data-midone="button"] { flex: 1 1 120px; }
+  .blog-admin .blog-record { align-items: start; }
+}

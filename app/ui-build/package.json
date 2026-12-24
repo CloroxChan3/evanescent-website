@@ -1,0 +1,6 @@
+{
+  "name": "evanescent-media-ui",
+  "private": true,
+  "scripts": {"build": "tailwindcss -i midone.input.css -o ../static/midone.css --minify"},
+  "devDependencies": {"tailwindcss": "4.3.5", "@tailwindcss/cli": "4.3.5", "tw-animate-css": "1.5.0"}
+}

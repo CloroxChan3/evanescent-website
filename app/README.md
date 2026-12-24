@@ -61,3 +61,32 @@ and progress elements work without JavaScript or a loosened CSP. Site-specific
 layout and animated decor stay in `static/site.css`.
 
 Media uses the same dark theme as the homepage. Native progress and disclosure controls keep the dashboard usable without scripts.
+
+## Dashboard components
+
+The authenticated Media, owner, Blog editor and Discord panels keep the
+shadcn card shell. Buttons, fields, badges, alert styling, native selects and
+navigation use the Midone UI 0.2.4 HTML registry classes. See
+[Midone UI](https://midone-ui.com/components/) and the
+[MIT license](ui-build/MIDONE-LICENSE.md).
+
+I kept the dashboard navigation as ordinary links to Django routes, so the
+active tab matches the current section and works without JavaScript. Discord
+module switches use the Midone markup with a native checkbox and CSS for
+checked/focus states. Changes are submitted only when the owner saves the form.
+Destructive confirmations still use explicit checkboxes.
+
+The checked-in stylesheet is built locally, with no CDN or runtime dependency.
+To rebuild it after editing components or templates:
+
+```sh
+cd app/ui-build
+npm ci
+npm run build
+```
+
+The original shadcn registry and the new Midone attribute registry are separate.
+The `midone` template tag delegates card components to the existing shadcn
+tag implementation. The dashboard CSS is loaded only for authenticated Media
+pages. No permission checks, API routes, data models, or CSP policy need to
+change for the new controls.

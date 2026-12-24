@@ -1,22 +1,33 @@
 {% extends "base.html" %}
-{% load shadcn %}
+{% load midone %}
 {% block title %}Appeal inbox / Evanescent{% endblock %}
 {% block body %}
-<section {% ui_attrs "card" "panel" %}>
-  <h1 {% ui_attrs "card-title" "" %}>Appeal inbox</h1>
-  <p>Pending appeals stay here even if the Discord notification could not be delivered.</p>
-  <ul>
-    {% for row in pending %}
-      <li><a href="{% url 'appeal_review' row.reference %}">{% if row.case_id %}Case #{{ row.case.case_number }}{% else %}Appeal without a linked case{% endif %} · {{ row.submitted_at|date:"M j, Y H:i" }}</a> — {{ row.get_status_display }}</li>
-    {% empty %}<li>No pending appeals.</li>{% endfor %}
-  </ul>
+{% include "components/discord_navigation.html" %}
+<section {% ui_attrs "card" "panel discord-settings-panel" %}>
+  <div {% ui_attrs "card-header" "panel-heading" %}>
+    <h1 {% ui_attrs "card-title" "" %}>Appeal inbox</h1>
+    <p {% ui_attrs "card-description" "" %}>Pending appeals stay here even if the Discord notification could not be delivered.</p>
+  </div>
+  {% if pending %}
+    <ul class="discord-records">
+      {% for row in pending %}
+        <li><a href="{% url 'appeal_review' row.reference %}">{% if row.case_id %}Case #{{ row.case.case_number }}{% else %}Appeal without a linked case{% endif %} · {{ row.submitted_at|date:"M j, Y H:i" }}</a><span {% ui_attrs "badge" "" %}>{{ row.get_status_display }}</span></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-note">No pending appeals.</p>
+  {% endif %}
 </section>
-<section {% ui_attrs "card" "panel" %}>
-  <h2 {% ui_attrs "card-title" "" %}>Recent decisions</h2>
-  <ul>
-    {% for row in closed %}
-      <li><a href="{% url 'appeal_review' row.reference %}">{{ row.submitted_at|date:"M j, Y H:i" }} · {{ row.get_status_display }}</a></li>
-    {% empty %}<li>No decisions yet.</li>{% endfor %}
-  </ul>
+<section {% ui_attrs "card" "panel discord-settings-panel" %}>
+  <div {% ui_attrs "card-header" "panel-heading" %}><h2 {% ui_attrs "card-title" "" %}>Recent decisions</h2></div>
+  {% if closed %}
+    <ul class="discord-records">
+      {% for row in closed %}
+        <li><a href="{% url 'appeal_review' row.reference %}">{{ row.submitted_at|date:"M j, Y H:i" }}</a><span {% ui_attrs "badge" "" %}>{{ row.get_status_display }}</span></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-note">No decisions yet.</p>
+  {% endif %}
 </section>
 {% endblock %}

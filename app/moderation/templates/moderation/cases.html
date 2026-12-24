@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load shadcn static %}
+{% load midone static %}
 {% block title %}Moderation & Cases / Evanescent{% endblock %}
 {% block meta %}<link rel="stylesheet" href="{% static 'moderation/cases.css' %}?v=2">{% endblock %}
 {% block layout %}workspace case-workspace{% endblock %}
 {% block body %}
+{% include 'components/discord_navigation.html' %}
 <section class="page-heading">
   <div>
-    <p><a {% ui_attrs "button-outline" "admin-link" %} href="{% url 'bot_dashboard' %}">Back to Discord bot</a></p>
     <h1>Moderation &amp; Cases</h1>
     <p>Private records for{% if guild_id %} server {{ guild_id }}{% else %} your Discord server{% endif %}.</p>
   </div>
@@ -17,19 +17,19 @@
 <section {% ui_attrs "card" "panel case-filters" %}>
   <form method="post" aria-label="Filter moderation cases">
     {% csrf_token %}
-    <div class="form-field">
+    <div {% ui_attrs "field" "form-field" %}>
       <label {% ui_attrs "label" "" %} for="case-search">Search cases</label>
       <input {% ui_attrs "input" "" %} type="search" id="case-search" name="q" value="{{ term }}"
              placeholder="Case number, Discord ID or reason" maxlength="100">
     </div>
-    <div class="form-field">
+    <div {% ui_attrs "field" "form-field" %}>
       <label {% ui_attrs "label" "" %} for="case-action">Action</label>
-      <select {% ui_attrs "input" "" %} id="case-action" name="action">
+      <span data-midone="native-select" class="relative flex w-full"><select {% ui_attrs "select" "" %} id="case-action" name="action">
         <option value="">All actions</option>
         {% for value, label in actions %}
           <option value="{{ value }}"{% if value == selected_action %} selected{% endif %}>{{ label }}</option>
         {% endfor %}
-      </select>
+      </select>{% include "components/select_chevron.html" %}</span>
     </div>
     <button {% ui_attrs "button" "" %} type="submit">Search</button>
   </form>
@@ -60,10 +60,7 @@
       {% elif configured and case.action == 'ban' and case.status == 'applied' and not case.superseded %}
         <form class="case-confirm" method="post" action="{% url 'moderation_unban' case.number %}">
           {% csrf_token %}
-          <label for="case-confirm-{{ case.number }}">
-            <input type="checkbox" id="case-confirm-{{ case.number }}" name="confirm" value="yes" required>
-            Confirm unban for case #{{ case.number }}
-          </label>
+          {% include "components/midone_checkbox.html" with name="confirm" value="yes" label="Confirm unban for this case" only %}
           <button {% ui_attrs "button-outline" "" %} type="submit">Request unban</button>
         </form>
       {% endif %}

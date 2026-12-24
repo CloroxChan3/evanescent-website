@@ -10,7 +10,7 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from host.discord_bridge import SECRET, discord_id, payload
+from host.discord_bridge import SECRET, discord_id, payload, scope_configured
 
 from .models import ModerationCase
 from .queue import TERMINAL_OUTCOMES, ack_unban, claim_unban
@@ -24,15 +24,7 @@ MAX_INTEGER = (1 << 53) - 1
 
 
 def available():
-    key = settings.DISCORD_MODERATION_KEY
-    other_keys = (
-        settings.DISCORD_MEMBER_KEY,
-        settings.DISCORD_PUBLISHER_KEY,
-        settings.DISCORD_CONFIG_KEY,
-        settings.DISCORD_APPEAL_KEY,
-    )
-    return bool(discord_id(settings.DISCORD_GUILD_ID) and SECRET.fullmatch(key)
-                and key not in other_keys)
+    return scope_configured("moderation")
 
 
 def positive_integer(value):

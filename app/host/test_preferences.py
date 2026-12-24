@@ -60,6 +60,10 @@ class PreferenceTests(TestCase):
         for slot in ("card", "button", "input", "label"):
             self.assertContains(page, f'data-slot="{slot}"')
         self.assertContains(page, 'type="color"')
+        self.assertContains(page, 'type="password"')
+        self.assertContains(page, 'data-midone="field"')
+        self.assertContains(page, 'data-midone="input"')
+        self.assertContains(page, 'value="reset_embed" formnovalidate')
         self.assertContains(page, "alice@example.test")
         self.assertNotContains(page, "bob@example.test")
         self.assertNotContains(page, "<script")

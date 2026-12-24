@@ -1,19 +1,19 @@
 {% extends 'base.html' %}
-{% load shadcn static %}
+{% load midone static %}
 {% block title %}{% if post %}Edit post{% else %}New post{% endif %} / Evanescent Blog{% endblock %}
-{% block meta %}<link rel="stylesheet" href="{% static 'blog/admin.css' %}">{% endblock %}
+{% block meta %}<link rel="stylesheet" href="{% static 'blog/admin.css' %}?v=2">{% endblock %}
 {% block body %}
   <section {% ui_attrs 'card' 'panel blog-admin' %}>
-    <a href="{% url 'blog_dashboard' %}">← All posts</a>
+    <a {% ui_attrs "button-outline" "blog-back" %} href="{% url 'blog_dashboard' %}">← All posts</a>
     <div class="blog-admin-heading">
-      <div><h1>{% if post %}Edit post{% else %}New post{% endif %}</h1><p>Private until you publish. Paragraph breaks in your article are preserved.</p></div>
+      <div><h1>{% if post %}Edit post{% else %}New post{% endif %}</h1><p>{% if post.published_at %}Changes to published posts go live when saved.{% else %}Private until you publish.{% endif %} Paragraph breaks are preserved.</p></div>
       {% if post.published_at %}<span {% ui_attrs 'badge' '' %}>Published</span>{% endif %}
     </div>
     <form method="post" class="blog-form">
       {% csrf_token %}
       {{ form.non_field_errors }}
       {% for field in form %}
-      <div class="blog-field">{% ui_label field %}{% ui_field field %}{{ field.errors }}</div>
+      <div {% ui_attrs "field" "blog-field" %}>{% ui_label field %}{% ui_field field %}{{ field.errors }}</div>
       {% endfor %}
       <div class="blog-admin-actions">
         <button {% ui_attrs 'button-outline' '' %} name="action" value="save">{% if post.published_at %}Save changes live{% else %}Save draft{% endif %}</button>

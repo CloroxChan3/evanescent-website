@@ -133,7 +133,6 @@ button {
   grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 24px;
-  border-bottom: 1px solid var(--line);
 }
 .brand,
 .section-nav,
@@ -209,11 +208,6 @@ main.shell {
   font-family: ui-monospace, monospace;
   color: var(--blue);
   font-variant-numeric: tabular-nums;
-}
-.section-label [data-slot='separator'] {
-  flex: 1;
-  height: 1px;
-  background: var(--line);
 }
 h1,
 h2,
@@ -501,7 +495,6 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-top: 1px solid var(--line);
   padding-block: 16px;
   margin-top: 40px;
   color: var(--muted-foreground);

@@ -302,6 +302,23 @@ class WorkflowTests(TestCase):
         self.assertNotContains(dashboard, "<script")
         self.assertEqual(self.site.get("/admin/").status_code, 404)
 
+        # Midone provides controls and route navigation, not the shadcn card shell.
+        for response in (gallery, dashboard):
+            self.assertContains(response, 'data-midone="tabs"')
+            self.assertContains(response, 'data-midone="button"')
+            self.assertContains(response, 'data-slot="card"')
+            self.assertNotContains(response, 'data-midone="box"')
+            self.assertContains(response, 'aria-current="page"', count=1)
+        self.assertNotContains(gallery, 'href="/admin/"')
+        inventory = admin.get(f"/admin/member/{self.alice.pk}/media/")
+        self.assertContains(inventory, 'aria-current="page"', count=1)
+        self.assertContains(inventory, 'href="/admin/" aria-current="page"')
+        for url in ("/login/", "/signup/", "/reset/"):
+            form = Client().get(url)
+            self.assertContains(form, "midone-panels.css")
+            self.assertContains(form, 'data-midone="input"')
+            self.assertContains(form, 'data-midone="button"')
+
     def test_gallery_with_upload_retains_native_delete_confirmation_and_sharing(self):
         self.upload(self.issue(self.site))
         response = self.site.get("/media/")
@@ -309,8 +326,47 @@ class WorkflowTests(TestCase):
         self.assertContains(response, 'data-slot="badge"')
         self.assertContains(response, 'data-variant="destructive"')
         self.assertContains(response, 'name="confirm"')
+        self.assertContains(response, 'data-midone="checkbox"')
+        self.assertContains(response, 'type="checkbox" name="confirm" value="delete" required')
+        self.assertContains(response, 'data-midone="progress"')
         self.assertContains(response, "<details>")
         self.assertNotContains(response, "<script")
+
+
+    def test_owner_audit_pagination_is_complete_and_stable(self):
+        from django.urls import reverse
+
+        owner = Client()
+        owner.force_login(self.owner.user)
+        session = owner.session
+        session.update({"member_version": self.owner.session_version, "owner_mfa": True})
+        session.save()
+        self.assertEqual(owner.get(reverse("owner")).context["audit"].paginator.count, 0)
+        now = timezone.now()
+        rows = Audit.objects.bulk_create([
+            Audit(actor=self.owner.user, event="test event", subject=f"subject-{index}", created_at=now)
+            for index in range(35)
+        ])
+        expected = [row.pk for row in reversed(rows)]
+        actual = []
+        for number in range(1, 5):
+            page = owner.get(reverse("owner"), {"audit_page": number})
+            self.assertEqual(page.status_code, 200)
+            self.assertContains(page, 'data-midone="pagination"')
+            self.assertContains(page, 'id="audit-activity"')
+            self.assertEqual(page.context["audit"].number, number)
+            self.assertLessEqual(len(page.context["audit"]), 10)
+            actual.extend(row.pk for row in page.context["audit"])
+        self.assertEqual(actual, expected)
+        first = owner.get(reverse("owner"), {"audit_page": "wrong"})
+        self.assertEqual(first.context["audit"].number, 1)
+        self.assertContains(first, "?audit_page=2#audit-activity")
+        last = owner.get(reverse("owner"), {"audit_page": 99999})
+        self.assertEqual(last.context["audit"].number, 4)
+        self.assertContains(last, 'aria-disabled="true"')
+        self.assertEqual(Audit.objects.count(), 35)
+        self.assertEqual(self.site.get(reverse("owner"), {"audit_page": 2}).status_code, 404)
+        self.assertRedirects(Client().get(reverse("owner"), {"audit_page": 2}), "/login/")
 
 
 class RegistryUITests(TestCase):

@@ -4,7 +4,6 @@ from django.conf import settings
 from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from .access import protect
@@ -12,6 +11,7 @@ from .models import Media, UploadKey
 from .preference_views import preferences
 from .quota import account_cap, account_used
 from .security import new_secret
+from .vault_cleanup import VAULT_NAME, hide_and_queue
 
 
 @protect()
@@ -39,6 +39,8 @@ def owned(request, private_id):
 
 
 def image_file(media):
+    if not VAULT_NAME.fullmatch(media.private_id):
+        raise Http404
     try:
         return FileResponse(
             (settings.MEDIA_VAULT / media.private_id).open("rb"),
@@ -90,8 +92,7 @@ def remove(request, private_id):
         return HttpResponse("Deletion requires confirmation.", status=400)
     with transaction.atomic():
         media = owned(request, private_id)
-        Media.objects.filter(pk=media.pk).update(share_id=None, deleted_at=timezone.now())
-        transaction.on_commit(lambda: (settings.MEDIA_VAULT / private_id).unlink(missing_ok=True))
+        hide_and_queue(media)
     return redirect("media")
 
 

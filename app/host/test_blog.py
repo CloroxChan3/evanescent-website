@@ -127,3 +127,17 @@ class BlogTests(TestCase):
         self.assertEqual(len(original), 160)
         self.assertEqual(second, "a" * 158 + "-2")
         self.assertEqual(third, "a" * 158 + "-3")
+
+    def test_public_blog_uses_midone_controls_and_shadcn_cards(self):
+        BlogPost.objects.create(
+            title="Test post", slug="test-post", body="A public post.",
+            category="News", published_at=timezone.now(),
+        )
+        page = self.public_get("/")
+        self.assertContains(page, "midone.css")
+        self.assertContains(page, 'data-midone="button"')
+        self.assertContains(page, 'data-midone="input"')
+        self.assertContains(page, 'data-slot="card"')
+        detail = self.public_get("/posts/test-post/")
+        self.assertContains(detail, 'data-midone="button"')
+        self.assertContains(detail, "All posts")

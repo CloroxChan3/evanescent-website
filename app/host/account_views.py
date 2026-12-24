@@ -22,10 +22,40 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .access import error
 from .models import DiscordAppealReviewer, Invite, Member
 from .quota import member_count
-from .security import MAX_MEMBERS, PAGE_CSP, digest, limit, new_secret
+from .security import (
+    MAX_MEMBERS,
+    PAGE_CSP,
+    claim_account_attempt,
+    claim_cooldown,
+    clear_account_attempt,
+    digest,
+    limit,
+    new_secret,
+)
 
 User = get_user_model()
 LOG = logging.getLogger(__name__)
+LOGIN_WINDOW = 900
+LOGIN_ATTEMPTS = 12
+MFA_ATTEMPTS = 5
+VERIFY_RESEND_COOLDOWN = 60
+
+
+def send_verification(user):
+    # Share the same cooldown with the initial registration send; responses
+    # stay generic, including when a nonexistent account is submitted.
+    if claim_cooldown("verify-resend", str(user.pk), VERIFY_RESEND_COOLDOWN):
+        try:
+            verify_message(user)
+        except Exception:
+            LOG.warning("Verification email delivery failed for a pending account")
+
+
+def throttled(request, retry_after):
+    response = _render_login(request, "Too many sign-in attempts. Try again later.")
+    response.status_code = 429
+    response["Retry-After"] = str(retry_after)
+    return response
 
 
 def verify_message(user):
@@ -92,10 +122,7 @@ def signup(request):
             invite.save(update_fields=["claimed_by"])
     except IntegrityError:
         return error(request, "signup.html", "This invite is unavailable.")
-    try:
-        verify_message(user)
-    except Exception:
-        LOG.warning("Verification email delivery failed for a pending account")
+    send_verification(user)
     return render(request, "sent.html")
 
 
@@ -107,10 +134,7 @@ def resend(request):
         username=email, is_active=True, member__verified_on=None, is_staff=False
     ).first()
     if user:
-        try:
-            verify_message(user)
-        except Exception:
-            LOG.warning("Verification email delivery failed for a pending account")
+        send_verification(user)
     return render(request, "sent.html")
 
 
@@ -146,7 +170,7 @@ def _render_login(request, message=None):
 
 
 @require_http_methods(["GET", "POST"])
-@limit("login", 12, 900)
+@limit("login", 12, 900, on_throttle=throttled)
 def login_view(request):
     if request.method == "GET":
         return _render_login(request)
@@ -160,22 +184,34 @@ def login_view(request):
             .first()
             or identifier
         )
-    user = (
-        authenticate(request, username=identifier, password=password)
-        if len(email) <= 150 and len(password) <= 256
-        else None
-    )
+    # Email and the public handle resolve to one canonical username, and
+    # nonexistent identifiers receive the same rate-limited response.
+    if len(email) > 150 or len(password) > 256:
+        return _render_login(
+            request, "Could not sign in. Check your details and email verification."
+        )
+    account_identity = identifier.lower()
+    login_admission = claim_account_attempt("login", account_identity, LOGIN_ATTEMPTS, LOGIN_WINDOW)
+    if login_admission.token is None:
+        return throttled(request, login_admission.retry_after)
+    user = authenticate(request, username=identifier, password=password)
     member = Member.objects.filter(user=user, verified_on__isnull=False).first() if user else None
     if not member:
         return _render_login(
             request, "Could not sign in. Check your details and email verification."
         )
     appeal_reviewer = DiscordAppealReviewer.objects.filter(member=member).exists()
+    mfa_admission = None
     if user.is_staff or appeal_reviewer:
         code = request.POST.get("otp", "")
         secret = settings.TOTP_KEY
         if not (secret and member.encrypted_totp and re.fullmatch(r"[0-9]{6}", code)):
             return _render_login(request, "This account requires your authenticator code.")
+        # The password-only first submit is already accounted for in the login
+        # budget, but must not consume an authenticator-code attempt.
+        mfa_admission = claim_account_attempt("mfa", str(member.pk), MFA_ATTEMPTS, LOGIN_WINDOW)
+        if mfa_admission.token is None:
+            return throttled(request, mfa_admission.retry_after)
         totp = pyotp.TOTP(Fernet(secret).decrypt(member.encrypted_totp).decode())
         now = int(time.time() // 30)
         accepted = next(
@@ -186,6 +222,9 @@ def login_view(request):
         ).update(last_totp_window=accepted):
             return _render_login(request, "Could not verify that code.")
     login(request, user)
+    clear_account_attempt("login", account_identity, login_admission.token)
+    if mfa_admission is not None:
+        clear_account_attempt("mfa", str(member.pk), mfa_admission.token)
     request.session["member_version"] = member.session_version
     if user.is_staff:
         request.session["owner_mfa"] = True

@@ -1,3 +1,5 @@
+from html.parser import HTMLParser
+
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
@@ -53,6 +55,50 @@ class DashboardTests(TestCase):
         self.assertNotContains(self.client.get("/admin/bot/"), "Configuration saved.")
         self.assertTrue(self.api().json()["modules"]["utilities"])
         self.assertFalse(self.api().json()["modules"]["moderation"])
+
+    def test_native_midone_switches_round_trip(self):
+        self.login()
+
+        class SwitchInputs(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.by_name = {}
+
+            def handle_starttag(self, tag, attributes):
+                attrs = dict(attributes)
+                if tag == "input" and attrs.get("role") == "switch":
+                    self.by_name[attrs["name"]] = attrs
+
+        def switch_inputs():
+            page = self.client.get("/admin/bot/")
+            self.assertContains(page, 'data-midone="switch"')
+            self.assertContains(page, "midone-switch.css")
+            self.assertNotContains(page, "<script")
+            parser = SwitchInputs()
+            parser.feed(page.content.decode())
+            return parser.by_name
+
+        form = switch_inputs()
+        expected_names = {"module_" + key for key in defaults()["modules"]} | {"block_links"}
+        self.assertEqual(set(form), expected_names)
+        for attrs in form.values():
+            self.assertEqual(attrs["type"], "checkbox")
+            self.assertEqual(attrs["value"], "on")
+        self.assertNotIn("checked", form["module_utilities"])
+        self.client.post("/admin/bot/", {
+            "module_utilities": "on", "block_links": "on", "spam_limit": "6", "raid_limit": "10",
+        })
+        checked = switch_inputs()
+        self.assertIn("checked", checked["module_utilities"])
+        self.assertIn("checked", checked["block_links"])
+        self.assertNotIn("checked", checked["module_moderation"])
+        # In HTML forms, an unchecked checkbox is omitted from the POST.
+        self.client.post("/admin/bot/", {"spam_limit": "6", "raid_limit": "10"})
+        unchecked = switch_inputs()
+        self.assertNotIn("checked", unchecked["module_utilities"])
+        self.assertNotIn("checked", unchecked["block_links"])
+        self.assertFalse(self.api().json()["modules"]["utilities"])
+        self.assertFalse(self.api().json()["block_links"])
 
     def test_csrf_required(self):
         self.login()

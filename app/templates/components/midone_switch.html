@@ -1,0 +1,7 @@
+{# Midone UI 0.2.4 (MIT), vanilla Switch md; native checkbox for CSP-safe server-rendered forms. #}
+<label data-midone="switch" class="module-toggle inline-flex items-center gap-3 cursor-pointer data-disabled:cursor-not-allowed data-disabled:opacity-50">
+  <input data-midone-part="input" type="checkbox" role="switch" name="{{ name }}" value="on"{% if enabled %} checked{% endif %}>
+  <span aria-hidden="true" data-midone-part="control" class="relative block shrink-0 rounded-full border border-input bg-muted transition data-[state=checked]:border-primary data-[state=checked]:bg-primary data-focus-visible:ring-3 data-focus-visible:ring-ring h-5 w-9"><span data-midone-part="thumb" class="absolute inset-y-0 start-0 block w-1/2 transition-all data-[state=checked]:start-1/2 before:absolute before:inset-0.5 before:rounded-full before:bg-card before:shadow-control dark:not-data-[state=checked]:before:bg-foreground data-[state=checked]:before:bg-primary-foreground"></span></span>
+  <span aria-hidden="true" class="switch-state"></span>
+  <span data-midone-part="label" class="select-none">{{ label }}</span>
+</label>

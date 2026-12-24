@@ -318,3 +318,10 @@ Browser feedback only. The native form still submits if the optional script is b
 - [`immediately invoked function.form.addEventListener callback.window.setTimeout callback`](../../app/templates/login.html#L85) No declared inputs. Entry point: `announce('Signing in…');`.
 - [`immediately invoked function.window.addEventListener callback`](../../app/templates/login.html#L90) No declared inputs. Entry point: `];`.
 - [`immediately invoked function.window.addEventListener callback.timers.forEach callback`](../../app/templates/login.html#L91) Inputs: `timer`. Entry point: `});`.
+
+## Dashboard component adapter
+
+- [`component_attrs`](../../app/host/templatetags/midone.py): returns the Midone attribute mapping for controls, or delegates card attributes to shadcn.
+- [`ui_attrs`](../../app/host/templatetags/midone.py): safely formats the registry attributes into template markup.
+- [`ui_field`](../../app/host/templatetags/midone.py): renders the existing Django widget using Midone input or textarea styles.
+- [`ui_label`](../../app/host/templatetags/midone.py): renders the original accessible field label with registry styling.

@@ -1,10 +1,10 @@
 {% extends 'blog/public_base.html' %}
-{% load shadcn %}
+{% load midone %}
 {% block title %}{{ post.title }} / Evanescent Blog{% endblock %}
 {% block description %}{{ post.summary|default:post.body|truncatewords:25 }}{% endblock %}
 {% block body %}
   <article class="reader">
-    <a class="back" href="{% url 'blog_index' %}">← All posts</a>
+    <a {% ui_attrs "button-outline" "back" %} href="{% url 'blog_index' %}">← All posts</a>
     <header>
       <div class="post-meta"><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time><span>{{ minutes }} min read</span>{% if post.category %}<span {% ui_attrs 'badge' '' %}>{{ post.category }}</span>{% endif %}</div>
       <h1>{{ post.title }}</h1>

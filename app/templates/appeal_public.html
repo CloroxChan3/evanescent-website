@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load shadcn %}
+{% load midone %}
 {% block title %}Discord ban appeal / Evanescent{% endblock %}
 {% block body %}
 <section {% ui_attrs "card" "panel" %}>
@@ -19,14 +19,16 @@
     {% if not open_appeal %}
       <form method="post" class="settings-form">
         {% csrf_token %}
-        <label for="appeal-case">Ban case</label>
-        <select {% ui_attrs "input" "" %} name="case" id="appeal-case">
+        <div {% ui_attrs "field" "form-field" %}>
+        <label {% ui_attrs "label" "" %} for="appeal-case">Ban case</label>
+        <span data-midone="native-select" class="relative flex w-full"><select {% ui_attrs "select" "" %} name="case" id="appeal-case">
           <option value="">I don't have a listed case</option>
           {% for case in cases %}<option value="{{ case.pk }}">Case #{{ case.case_number }} · {{ case.applied_at|date:"M j, Y" }}</option>{% endfor %}
-        </select>
-        <label for="appeal-statement">Why are you appealing?</label>
-        <textarea {% ui_attrs "input" "" %} name="statement" id="appeal-statement" minlength="10" maxlength="3000" rows="6" required></textarea>
-        <p>Explain what happened and why you want the ban reviewed. Please leave out passwords, private messages, and other people's personal information.</p>
+        </select>{% include "components/select_chevron.html" %}</span></div>
+        <div {% ui_attrs "field" "form-field" %}>
+        <label {% ui_attrs "label" "" %} for="appeal-statement">Why are you appealing?</label>
+        <textarea {% ui_attrs "textarea" "" %} name="statement" id="appeal-statement" minlength="10" maxlength="3000" rows="6" required></textarea></div>
+        <p class="setting-hint">Explain what happened and why you want the ban reviewed. Please leave out passwords, private messages, and other people's personal information.</p>
         <button {% ui_attrs "button" "" %}>Submit appeal</button>
       </form>
     {% endif %}

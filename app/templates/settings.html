@@ -1,18 +1,19 @@
 {% extends "base.html" %}
-{% load shadcn %}
+{% load midone %}
 {% block title %}Settings / Evanescent Media{% endblock %}
+{% block layout %}workspace preferences-workspace{% endblock %}
 {% block body %}
   <section {% ui_attrs "card" "panel" %}>
     <div {% ui_attrs "card-header" "panel-heading" %}>
       <h1 {% ui_attrs "card-title" "" %}>Settings</h1>
       <p {% ui_attrs "card-description" "" %}>Personalize shared previews and manage your account.</p>
     </div>
-    {% if discord_enabled %}<p><a href="{% url 'discord_settings' %}">Discord settings</a></p>{% endif %}
+    {% if discord_enabled %}<a {% ui_attrs "button-outline" "" %} href="{% url 'discord_settings' %}">Discord settings</a>{% endif %}
     {% if request.GET.saved == "embed" %}
-      <p role="status">Embed preferences saved.</p>
+      <p class="settings-status" role="status">Embed preferences saved.</p>
     {% endif %}
     {% if notice %}
-      <p role="status">{{ notice }}</p>
+      <p class="settings-status" role="status">{{ notice }}</p>
     {% endif %}
   </section>
   <section {% ui_attrs "card" "panel" %}>
@@ -24,17 +25,16 @@
       {% csrf_token %}
       {{ embed_form.non_field_errors }}
       {% for field in embed_form %}
-        <div class="form-field">
+        <div {% ui_attrs "field" "form-field" %}>
           {{ field.errors }}
           {% ui_label field %}
           {% ui_field field %}
         </div>
       {% endfor %}
-      <button {% ui_attrs "button" "" %} name="action" value="embed">Save embed settings</button>
-    </form>
-    <form method="post">
-      {% csrf_token %}
-      <button {% ui_attrs "button-outline" "quiet" %} name="action" value="reset_embed">Restore default branding</button>
+      <div class="settings-actions">
+        <button {% ui_attrs "button" "" %} name="action" value="embed">Save embed settings</button>
+        <button {% ui_attrs "button-outline" "" %} name="action" value="reset_embed" formnovalidate>Restore default branding</button>
+      </div>
     </form>
   </section>
   <section {% ui_attrs "card" "panel" %}>
@@ -42,7 +42,7 @@
       <h2 {% ui_attrs "card-title" "" %}>Account email</h2>
       <p {% ui_attrs "card-description" "" %}>Your verified address is used for sign-in and password recovery.</p>
     </div>
-    <p>Current email: <strong>{{ user.email }}</strong></p>
+    <p class="account-email">Current email: <strong>{{ user.email }}</strong></p>
     {% if pending_email %}
       <p>Awaiting verification for <strong>{{ pending_email.new_email }}</strong>. The link expires in 30 minutes. Your current email is still active.</p>
       <form method="post">
@@ -54,14 +54,14 @@
       {% csrf_token %}
       {{ email_form.non_field_errors }}
       {% for field in email_form %}
-        <div class="form-field">
+        <div {% ui_attrs "field" "form-field" %}>
           {{ field.errors }}
           {% ui_label field %}
           {% ui_field field %}
         </div>
       {% endfor %}
       <p class="setting-hint">Open the verification link while signed into this account. Confirming signs you out on all devices. Request a new email no more than once every five minutes.</p>
-      <button {% ui_attrs "button" "" %} name="action" value="email">Send verification email</button>
+      <div class="settings-actions"><button {% ui_attrs "button" "" %} name="action" value="email">Send verification email</button></div>
     </form>
   </section>
 {% endblock %}

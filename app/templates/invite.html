@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load shadcn %}
+{% load midone %}
 {% block body %}
   <section {% ui_attrs "card" "panel narrow" %}>
     <h1 {% ui_attrs "card-title" "" %}>Invite created</h1>
@@ -10,6 +10,6 @@
     <label {% ui_attrs "label" "" %}>
       One-time code<input {% ui_attrs "input" "" %} readonly value="{{ code }}">
     </label>
-    <a href="{% url 'owner' %}">Return to admin</a>
+    <a {% ui_attrs "button-outline" "return-link" %} href="{% url 'owner' %}">Return to admin</a>
   </section>
 {% endblock %}

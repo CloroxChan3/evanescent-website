@@ -2,13 +2,15 @@ import hashlib
 import hmac
 import secrets
 import time
+from dataclasses import dataclass
 from functools import wraps
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F
 from django.http import HttpResponse
 
-from .models import RateBucket
+from .models import AccountAttemptWindow, RateBucket
 
 MAX_FILE = 10 * 1024**2
 MEMBER_CAP = 1_000_000_000
@@ -32,7 +34,7 @@ def digest(kind, value):
     ).hexdigest()
 
 
-def limit(kind, count, window):
+def limit(kind, count, window, *, on_throttle=None):
     def outer(view):
         @wraps(view)
         def guard(request, *args, **kwargs):
@@ -48,12 +50,16 @@ def limit(kind, count, window):
                 row, _ = RateBucket.objects.get_or_create(
                     key=key, defaults={"expires": (bin_id + 2) * window}
                 )
-                if row.hits >= count:
-                    return HttpResponse(
-                        "Try again later.", status=429, headers={"Retry-After": str(window)}
-                    )
-                row.hits += 1
-                row.save(update_fields=["hits"])
+                admitted = RateBucket.objects.filter(pk=row.pk, hits__lt=count).update(
+                    hits=F("hits") + 1
+                )
+            if not admitted:
+                retry_after = max(1, (bin_id + 1) * window - now)
+                if on_throttle:
+                    return on_throttle(request, retry_after)
+                return HttpResponse(
+                    "Try again later.", status=429, headers={"Retry-After": str(retry_after)}
+                )
             return view(request, *args, **kwargs)
 
         return guard
@@ -76,6 +82,70 @@ class HeadersMiddleware:
             PAGE_CSP,
         )
         return response
+
+
+NS_PER_SECOND = 1_000_000_000
+
+
+@dataclass(frozen=True)
+class AttemptAdmission:
+    token: str | None
+    retry_after: int = 0
+
+
+def claim_account_attempt(kind, identity, count, window):
+    """Atomically reserve one slot in a strict sliding interval across client IPs."""
+    key = digest("account-rate", f"{kind}:{identity}")
+    span = window * NS_PER_SECOND
+    # select_for_update serializes admissions on row-locking databases.
+    # SQLite uses the configured IMMEDIATE write transaction. The revision
+    # guard is an additional fail-closed check against a lost update.
+    with transaction.atomic():
+        row, _ = AccountAttemptWindow.objects.select_for_update().get_or_create(key=key)
+        now = max(time.time_ns(), row.attempts[-1][0] if row.attempts else 0)
+        active = [attempt for attempt in row.attempts if attempt[0] > now - span]
+        if len(active) >= count:
+            remaining = active[0][0] + span - now
+            retry_after = max(1, (remaining + NS_PER_SECOND - 1) // NS_PER_SECOND)
+            return AttemptAdmission(None, retry_after)
+        token = secrets.token_urlsafe(16)
+        active.append([now, token])
+        changed = AccountAttemptWindow.objects.filter(pk=key, revision=row.revision).update(
+            attempts=active, revision=F("revision") + 1, expires_ns=now + span
+        )
+        if not changed:
+            # An unexpected admission conflict must never authorize an extra attempt.
+            return AttemptAdmission(None, 1)
+        return AttemptAdmission(token)
+
+
+def clear_account_attempt(kind, identity, token):
+    """After full authentication, clear through this admission, not newer attempts."""
+    if token is None:
+        return
+    key = digest("account-rate", f"{kind}:{identity}")
+    with transaction.atomic():
+        row = AccountAttemptWindow.objects.select_for_update().filter(pk=key).first()
+        if row is None:
+            return
+        for index, attempt in enumerate(row.attempts):
+            if attempt[1] == token:
+                remaining = row.attempts[index + 1 :]
+                AccountAttemptWindow.objects.filter(pk=key, revision=row.revision).update(
+                    attempts=remaining,
+                    revision=F("revision") + 1,
+                    expires_ns=row.expires_ns if remaining else 0,
+                )
+                return
+        # A stale, expired or already-cleared admission cannot erase newer activity.
+
+
+def prune_expired_attempts():
+    """Discard expired keyed records only; called by daily maintenance."""
+    now_ns = time.time_ns()
+    with transaction.atomic():
+        RateBucket.objects.filter(expires__lte=now_ns // NS_PER_SECOND).delete()
+        AccountAttemptWindow.objects.filter(expires_ns__lte=now_ns).delete()
 
 
 def claim_cooldown(kind, value, seconds):

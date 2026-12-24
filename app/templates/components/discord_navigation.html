@@ -1,0 +1,13 @@
+{% load midone %}
+{% if user.is_staff %}
+<nav class="discord-navigation" aria-label="Discord sections">
+  <div {% ui_attrs "tabs-list" "panel-tabs" %}>
+    <a {% ui_attrs "tabs-trigger" "" %} href="{% url 'bot_dashboard' %}" {% if request.resolver_match.url_name == 'bot_dashboard' %}aria-current="page"{% endif %}>Configuration</a>
+    <a {% ui_attrs "tabs-trigger" "" %} href="{% url 'moderation_cases' %}" {% if '/admin/bot/cases/' in request.path %}aria-current="page"{% endif %}>Moderation &amp; Cases</a>
+    {% if appeals_enabled %}
+    <a {% ui_attrs "tabs-trigger" "" %} href="{% url 'appeal_inbox' %}" {% if '/admin/appeals/' in request.path %}aria-current="page"{% endif %}>Appeals</a>
+    {% endif %}
+    <a {% ui_attrs "tabs-trigger" "" %} href="{% url 'discord_settings' %}" {% if request.resolver_match.url_name == 'discord_settings' %}aria-current="page"{% endif %}>Account &amp; announcements</a>
+  </div>
+</nav>
+{% endif %}

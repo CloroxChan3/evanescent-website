@@ -55,6 +55,14 @@ class RateBucket(models.Model):
     expires = models.PositiveBigIntegerField(db_index=True)
 
 
+class AccountAttemptWindow(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    # Bounded [epoch nanoseconds, random admission token] pairs; no raw identifiers.
+    attempts = models.JSONField(default=list)
+    revision = models.PositiveBigIntegerField(default=0)
+    expires_ns = models.PositiveBigIntegerField(default=0, db_index=True)
+
+
 class StoragePolicy(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     legacy_bytes = models.PositiveBigIntegerField(default=0)
@@ -150,6 +158,8 @@ class DiscordOwnerApproval(models.Model):
 class VaultRemoval(models.Model):
     private_id = models.CharField(max_length=48, unique=True)
     size = models.PositiveBigIntegerField()
+    owner = models.ForeignKey(Member, null=True, on_delete=models.SET_NULL)
+    owner_pool = models.BooleanField(default=False)
 
 
 class DiscordBotConfiguration(models.Model):
